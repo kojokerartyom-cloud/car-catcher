@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Car catcher">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Car catcher</title>
+<meta name="claude:search" content="A phone app for spotting and collecting real cars: aim the live camera, take a photo, watch a scanning animation while AI identifies make, model, year and rarity, and the car joins your garage by category. Earn coins, see a leaderboard and buy profile styles. Dark, minimal automotive look in English or Hebrew.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0c0f;--s1:#14161b;--s2:#1c1f26;--line:#272b34;--ink:#f2f3f5;--soft:#8b919d;--acc:#ff4f2e;--ok:#35c98a;--bad:#ff4d5e;--r0:#8c93a0;--r1:#4a8dff;--r2:#b07cff;--r3:#e9c46a;--dir:1;--ease:cubic-bezier(.2,.8,.2,1)}
+[dir=rtl]{--dir:-1}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Heebo,system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;transition:transform .14s var(--ease),background .2s,opacity .2s}
+button:active:not(:disabled){transform:scale(.96)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;position:relative;overflow:hidden;background:var(--bg)}
+header{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 18px 8px}
+header h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.3px;flex:1}
+.coins{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:15px;padding:6px 12px;border-radius:99px;background:var(--s1);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.coins i,.ci{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1c2,#e9c46a 55%,#b38a2e);flex:none;display:inline-block}
+.coins.bump{animation:bump .6s var(--ease)}
+@keyframes bump{30%{transform:scale(1.18)}}
+.lang{display:flex;border:1px solid var(--line);border-radius:99px;padding:3px;background:var(--s1)}
+.lang button{min-width:40px;min-height:34px;border-radius:99px;font-size:13px;font-weight:700;color:var(--soft)}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+main{flex:1;position:relative;overflow:hidden}
+.scr{position:absolute;inset:0;overflow-y:auto;padding:4px 18px 24px;-webkit-overflow-scrolling:touch}
+.scr.a-in{animation:slide .34s var(--ease)}
+.scr.a-back{animation:slideb .34s var(--ease)}
+@keyframes slide{from{opacity:0;transform:translateX(calc(28px * var(--dir)))}}
+@keyframes slideb{from{opacity:0;transform:translateX(calc(-28px * var(--dir)))}}
+nav{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;transition:grid-template-columns .38s var(--ease);background:var(--s1);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav.nocam{grid-template-columns:1fr 1fr 0fr 1fr 1fr}
+nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;font-size:11.5px;font-weight:600;color:var(--soft);position:relative;z-index:1;overflow:hidden}
+nav button svg{width:23px;height:23px}
+nav button[aria-current=true]{color:var(--ink)}
+nav .scan{overflow:visible}
+nav .scan span.fab{width:56px;height:56px;border-radius:50%;background:var(--acc);display:grid;place-items:center;color:#fff;margin-top:-22px;box-shadow:0 6px 18px rgba(255,79,46,.35);transition:transform .38s var(--ease),opacity .25s}
+nav .scan span.fab svg{width:26px;height:26px}
+nav.nocam .scan span.fab{transform:scale(0);opacity:0}
+nav.nocam .scan{pointer-events:none}
+.pill{position:absolute;top:8px;height:50px;border-radius:14px;background:var(--s2);transition:left .38s var(--ease),width .38s var(--ease),opacity .2s;z-index:0}
+h2{font-size:28px;font-weight:800;letter-spacing:-.5px;margin:6px 0 4px;line-height:1.1}
+h3{font-size:15px;font-weight:700;margin:22px 0 10px;color:var(--soft)}
+.muted{color:var(--soft);font-size:14px}
+/* camera */
+.cam{display:flex;flex-direction:column;padding-bottom:16px}
+.vf{flex:1;min-height:300px;position:relative;border-radius:24px;overflow:hidden;background:#07080a;border:1px solid var(--line);display:grid;place-items:center}
+.vf .gridbg{position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px) 0 0/100% 33.33%,linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px) 0 0/33.33% 100%}
+.vf .ghost{width:78%;opacity:.5}
+.vf .ghost path{fill:none;stroke:#fff;stroke-width:1.6;stroke-dasharray:6 6}
+.br{position:absolute;inset:16px;pointer-events:none}
+.br i{position:absolute;width:26px;height:26px;border:2.5px solid #fff}
+.br i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-radius:8px 0 0 0}
+.br i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-radius:0 8px 0 0}
+.br i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0;border-radius:0 0 0 8px}
+.br i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0;border-radius:0 0 8px 0}
+.hint{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:14px;color:#c9ced8;padding:0 20px}
+.chip{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:rgba(11,12,15,.75);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.12);padding:7px 14px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap;z-index:4;max-width:calc(100% - 100px);overflow:hidden;text-overflow:ellipsis}
+.shootrow{display:flex;align-items:center;justify-content:center;padding-top:16px}
+.shutter{width:76px;height:76px;border-radius:50%;border:4px solid var(--ink);display:grid;place-items:center;position:relative}
+.shutter::after{content:"";width:58px;height:58px;border-radius:50%;background:var(--acc);transition:transform .2s var(--ease),background .2s}
+.shutter:active::after{transform:scale(.88)}
+.shutter:disabled{border-color:var(--line);cursor:default}
+.shutter:disabled::after{background:var(--s2)}
+.shutter b{position:absolute;font-size:20px;font-weight:800;z-index:1}
+.vf video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vf .ghost{position:relative;z-index:1}
+.vf .camerr{position:relative;z-index:2;text-align:center;padding:24px;display:grid;gap:12px;justify-items:center}
+.vf .camerr .btn{width:auto;padding:0 22px;margin:0}
+.field{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;font-size:16px;margin-top:10px}
+.set{margin-top:22px}
+/* scan stage */
+.stage{position:absolute;overflow:hidden;border-radius:4px}
+.stage img{width:100%;height:100%;display:block;object-fit:cover}
+.stage .grid{position:absolute;inset:0;background:linear-gradient(rgba(120,200,255,.18) 1px,transparent 1px) 0 0/100% 24px,linear-gradient(90deg,rgba(120,200,255,.18) 1px,transparent 1px) 0 0/24px 100%;opacity:0;animation:fade .6s .1s forwards}
+@keyframes fade{to{opacity:1}}
+.beam{position:absolute;left:0;right:0;height:3px;background:#9fe0ff;box-shadow:0 0 18px 4px rgba(120,210,255,.75);top:0;animation:beam 1.8s ease-in-out infinite alternate}
+.beam::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:70px;background:linear-gradient(to top,rgba(120,210,255,.35),transparent)}
+@keyframes beam{to{top:calc(100% - 3px)}}
+.lock{position:absolute;left:4%;top:4%;width:92%;height:92%;transition:all .7s var(--ease);box-shadow:0 0 0 2000px rgba(0,0,0,0);border-radius:6px}
+.lock.on{box-shadow:0 0 0 2000px rgba(0,0,0,.55)}
+.lock i{position:absolute;width:22px;height:22px;border:3px solid #9fe0ff;transition:border-color .3s}
+.lock i:nth-child(2){top:-2px;left:-2px;border-right:0;border-bottom:0}
+.lock i:nth-child(3){top:-2px;right:-2px;border-left:0;border-bottom:0}
+.lock i:nth-child(4){bottom:-2px;left:-2px;border-right:0;border-top:0}
+.lock i:nth-child(5){bottom:-2px;right:-2px;border-left:0;border-top:0}
+.lock.bad i{border-color:var(--bad)}
+.lock.good i{border-color:var(--ok)}
+.lock .sweep{position:absolute;inset:0;overflow:hidden}
+.lock .sweep::before{content:"";position:absolute;top:0;bottom:0;width:40%;left:-40%;background:linear-gradient(90deg,transparent,rgba(159,224,255,.55),transparent)}
+.lock.good .sweep::before{animation:sweep .9s .55s var(--ease)}
+@keyframes sweep{to{left:100%}}
+.pt{position:absolute;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#9fe0ff;box-shadow:0 0 8px #9fe0ff;opacity:0;animation:pt .5s forwards}
+@keyframes pt{from{opacity:0;transform:scale(2.4)}to{opacity:.9;transform:scale(1)}}
+.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lines polyline{fill:none;stroke:rgba(159,224,255,.6);stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 1.1s .6s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.pct{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:600;color:#c9ced8;font-variant-numeric:tabular-nums;z-index:4}
+.cancel{position:absolute;top:12px;inset-inline-end:12px;z-index:5;width:44px;height:44px;border-radius:50%;background:rgba(11,12,15,.7);display:grid;place-items:center}
+/* sheet */
+.sheetbg{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:20;animation:fadein .25s}
+@keyframes fadein{from{opacity:0}}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;background:var(--s1);border-top:1px solid var(--line);border-radius:26px 26px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom,0px));max-height:88%;overflow-y:auto;animation:up .42s var(--ease)}
+.sheet.out{animation:down .28s ease-in forwards}
+@keyframes up{from{transform:translateY(100%)}}
+@keyframes down{to{transform:translateY(100%)}}
+.grab{width:40px;height:4px;border-radius:9px;background:var(--line);margin:0 auto 14px}
+.photo{width:100%;border-radius:16px;display:block;background:var(--s2);aspect-ratio:4/3;object-fit:cover}
+.rar{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
+.rar::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.c0{color:var(--r0)}.c1{color:var(--r1)}.c2{color:var(--r2)}.c3{color:var(--r3)}
+.big{font-size:26px;font-weight:800;letter-spacing:-.4px;line-height:1.1;margin:12px 0 2px}
+.earn{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:800;margin:14px 0 0}
+.earn .ci{width:20px;height:20px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px;margin-top:16px}
+.btn.ghost{background:var(--s2);color:var(--ink)}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid var(--line);margin-top:10px}
+.warn{color:var(--bad);font-weight:600}
+/* garage */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 4px}
+.stats div{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:12px}
+.stats b{display:block;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--soft)}
+.cats{display:grid;gap:8px}
+.cat{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;text-align:start;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:12px 14px;min-height:64px}
+.cat .ic{width:44px;height:44px;border-radius:12px;background:var(--s2);display:grid;place-items:center;color:var(--soft)}
+.cat .ic svg{width:28px;height:28px}
+.cat b{font-weight:700}
+.bar{height:4px;background:var(--s2);border-radius:9px;overflow:hidden;margin-top:7px}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:9px}
+.cat .n{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{text-align:start;background:var(--s1);border:1px solid var(--line);border-radius:16px;overflow:hidden;animation:pop .4s var(--ease) backwards}
+.tile img,.tile .ph{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--s2)}
+.tile div{padding:8px 10px 10px}
+.tile b{display:block;font-size:14px;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+.back{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-weight:600;color:var(--soft)}
+[dir=rtl] .back svg{transform:scaleX(-1)}
+.empty{text-align:center;padding:36px 20px;border:1px dashed var(--line);border-radius:18px;margin-top:14px}
+.empty b{display:block;font-size:18px;margin-bottom:6px}
+/* ranks */
+.seg{display:flex;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:4px;position:relative;margin:10px 0 12px}
+.seg button{flex:1;min-height:42px;border-radius:10px;font-size:14px;font-weight:600;color:var(--soft);position:relative;z-index:1}
+.seg button[aria-pressed=true]{color:var(--bg)}
+.seg .knob{position:absolute;top:4px;bottom:4px;border-radius:10px;background:var(--ink);transition:left .32s var(--ease),width .32s var(--ease)}
+.catsel{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.catsel button{flex:none;min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--soft)}
+.catsel button[aria-pressed=true]{background:var(--s2);color:var(--ink);border-color:var(--soft)}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);animation:pop .35s var(--ease) backwards}
+.rows .n{width:22px;text-align:center;font-weight:700;color:var(--soft);font-variant-numeric:tabular-nums}
+.rows .top .n{color:var(--r3)}
+.av{width:36px;height:36px;border-radius:50%;background:var(--s2);display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.rows .s{margin-inline-start:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.rows li.me{background:var(--s1);border-radius:14px;border-color:transparent;padding-inline:10px}
+.rows li.me .av{background:var(--acc);color:#fff}
+/* shop */
+.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.item{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.sw{height:74px;border-radius:11px;position:relative;overflow:hidden;display:grid;place-items:center}
+.item b{font-size:14px;font-weight:700}
+.buy{min-height:40px;border-radius:10px;background:var(--s2);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
+.buy.go{background:var(--ink);color:var(--bg)}
+.buy.on{background:transparent;border:1px solid var(--ok);color:var(--ok)}
+.buy:disabled{opacity:.4;cursor:default}
+/* profile */
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:20px;min-height:180px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid var(--line)}
+.hero > *{position:relative;z-index:1}
+.ava{width:68px;height:68px;border-radius:50%;background:#0b0c0f;display:grid;place-items:center;font-size:28px;font-weight:800;border:3px solid #fff;margin-bottom:10px}
+.name{background:transparent;border:0;font-size:24px;font-weight:800;padding:0;width:100%;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.name::placeholder{color:rgba(242,243,245,.6)}
+.badge{display:inline-flex;align-self:flex-start;margin-top:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25)}
+.fx-shine::after{content:"";position:absolute;top:0;bottom:0;width:35%;left:-40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);animation:shine 3.2s ease-in-out infinite;z-index:0}
+@keyframes shine{60%,100%{left:110%}}
+.fx-glow{box-shadow:0 0 0 1px var(--acc),0 0 34px -4px var(--acc)}
+.feed{display:grid;gap:10px}
+.post{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;text-align:start;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:8px}
+.post img,.post .ph{width:96px;height:72px;border-radius:10px;object-fit:cover;background:var(--s2);display:block}
+.post b{display:block;font-weight:700;line-height:1.25}
+.note{font-size:13px;color:var(--soft);margin-top:18px}
+.toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;padding:10px 16px;border-radius:12px;z-index:30;animation:fadein .3s;max-width:90%;text-align:center}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1 id="ttl">Scan</h1>
+    <div class="lang" role="group" aria-label="Language"><button id="l-en" aria-pressed="true">EN</button><button id="l-he" aria-pressed="false">עב</button></div>
+    <span class="coins" id="coins"><i></i><span id="coinN">0</span></span>
+  </header>
+  <main id="main"></main>
+  <nav id="nav"><span class="pill" id="pill"></span></nav>
+</div>
+<script>
+{
+// ---------- constants ----------
+const CATS=[{id:'suv',goal:40},{id:'sport',goal:35},{id:'everyday',goal:60},{id:'classic',goal:30},{id:'moto',goal:30},{id:'ev',goal:25},{id:'truck',goal:20}];
+const COIN=[10,25,60,150],WELCOME=100,COOL=0,MIN_AREA=.3;
+const SHOP=[
+ {id:'bg-carbon',k:'bg',p:120,v:'repeating-linear-gradient(45deg,#16181d 0 6px,#0e0f12 6px 12px)'},
+ {id:'bg-midnight',k:'bg',p:150,v:'linear-gradient(150deg,#121a33,#05060a 70%)'},
+ {id:'bg-track',k:'bg',p:200,v:'linear-gradient(180deg,transparent 62%,#f2f3f5 62% 65%,transparent 65%),linear-gradient(160deg,#3a3d44,#17181c)'},
+ {id:'bg-chrome',k:'bg',p:260,v:'linear-gradient(135deg,#5c6370,#cfd5de 45%,#7b828f 55%,#2a2e35)'},
+ {id:'bg-ember',k:'bg',p:220,v:'linear-gradient(160deg,#3a0d06,#ff4f2e 140%)'},
+ {id:'fr-silver',k:'fr',p:90,v:'#cfd5de'},
+ {id:'fr-gold',k:'fr',p:300,v:'#e9c46a'},
+ {id:'fr-ember',k:'fr',p:160,v:'#ff4f2e'},
+ {id:'bd-night',k:'bd',p:80},{id:'bd-jdm',k:'bd',p:80},{id:'bd-off',k:'bd',p:80},{id:'bd-coll',k:'bd',p:200},
+ {id:'fx-shine',k:'fx',p:180},{id:'fx-glow',k:'fx',p:140}];
+const PLAYERS=[['Maya',2140,380,{suv:22,sport:9,everyday:31,classic:6,moto:4,ev:7,truck:5}],['Jake R.',1985,210,{suv:8,sport:19,everyday:22,classic:3,moto:11,ev:5,truck:2}],['Noam',1760,455,{suv:12,sport:7,everyday:18,classic:14,moto:2,ev:4,truck:9}],['Ava',1420,120,{suv:5,sport:12,everyday:15,classic:2,moto:9,ev:10,truck:1}],['Liam K.',1210,300,{suv:15,sport:4,everyday:20,classic:1,moto:6,ev:3,truck:6}],['Dana',980,95,{suv:3,sport:6,everyday:12,classic:8,moto:1,ev:6,truck:0}],['Omer',640,260,{suv:6,sport:2,everyday:9,classic:2,moto:7,ev:1,truck:3}]];
+
+const T={
+en:{scan:'Scan',garage:'Garage',ranks:'Ranks',shop:'Shop',profile:'Profile',
+ idle:'One car, filling most of the frame',tap:'Aim at one car and tap the shutter',wait:'Next catch in',
+ st:['Analysing frame','Checking it’s a real vehicle','Identifying make and model','Locking on'],
+ saving:'Saving to your garage',
+ newc:'New model',dupm:'Already in your garage',dupn:'Saved to your history. The same model again earns no coins.',
+ rej:'Catch rejected',again:'Try again',done:'Done',
+ why:{none:'No vehicle found in this photo.',screen:'This looks like a screen, a print or a toy, not a real vehicle.',far:'The car is too small in the frame. Get closer to one car.',multi:'Several cars in the frame. Get closer to just one.',unsure:'Couldn’t identify this one. Try another angle in good light.',same:'You already caught this exact car (same number plate).',gps:'You’ve caught a lot of cars around here in the last hour. Move on and come back later.'},
+ err:{not_granted:'Car recognition needs your permission to use Claude. Tap the shutter again and allow it.',rate_limited:'Too many scans for now. Wait a bit and try again.',session_expired:'Sign in to Claude again, then retry.',image_rejected:'That photo couldn’t be read. Try another.',gen:'Something went wrong with recognition. Try again.',off:'Car recognition isn’t available here. Open this app in Claude while signed in.'},
+ rar:['Common','Rare','Epic','Legendary'],
+ cat:{suv:'Jeeps & SUVs',sport:'Sports',everyday:'Everyday',classic:'Classics',moto:'Motorcycles',ev:'Electric',truck:'Trucks & vans'},
+ models:'Models',catches:'Catches',coins:'Coins',cats:'Categories',all:'All categories',
+ emptyT:'Your garage is empty',emptyB:'Open Scan and catch your first car.',emptyC:'Nothing caught in this category yet.',
+ conf:'AI confidence',del:'Remove from garage',delq:'Tap again to remove',
+ global:'All time',weekly:'This week',bycat:'Category',you:'You',pts:'pts',cars:'models',sample:'Other players are sample data until accounts and online play are built.',
+ shopB:'Spend coins on how your profile looks.',kinds:{bg:'Backgrounds',fr:'Frames',bd:'Badges',fx:'Effects'},
+ items:{'bg-carbon':'Carbon','bg-midnight':'Midnight','bg-track':'Track day','bg-chrome':'Chrome','bg-ember':'Ember','fr-silver':'Silver','fr-gold':'Gold','fr-ember':'Ember','bd-night':'Night hunter','bd-jdm':'JDM','bd-off':'Off-road','bd-coll':'Collector','fx-shine':'Shine','fx-glow':'Glow'},
+ use:'Use',inuse:'In use',
+ recent:'Recent catches',rank:'Rank',driver:'Driver',
+ about:'Test version. Catches and photos are saved on this phone only. Plates and faces are pixelated before a photo is saved, and only a code made from the plate is kept, never the plate itself.',
+ local:'Saved on this phone only.',key:'Claude API key',keyB:'Car recognition uses your own Anthropic API key. It stays on this phone and is only sent to Anthropic.',keySave:'Save key',keyOk:'Key saved',keyNeed:'Add your API key in Profile to start scanning.',keyGo:'Add API key',camOff:'Camera access is off. Allow the camera for this site in your browser settings, then try again.',camTry:'Turn on camera',badKey:'The API key was rejected. Check it in Profile.',noCredit:'Your Anthropic account is out of credit.',loading:'Loading your garage…',ago:m=>m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'},
+he:{scan:'סריקה',garage:'מוסך',ranks:'טבלה',shop:'חנות',profile:'פרופיל',
+ idle:'רכב אחד, שממלא את רוב הפריים',tap:'כוון לרכב אחד ולחץ על הכפתור',wait:'תפיסה הבאה בעוד',
+ st:['מנתח את הפריים','בודק שזה רכב אמיתי','מזהה יצרן ודגם','ננעל על הרכב'],
+ saving:'שומר במוסך שלך',
+ newc:'דגם חדש',dupm:'כבר במוסך שלך',dupn:'נשמר בהיסטוריה. אותו דגם שוב לא מזכה במטבעות.',
+ rej:'התפיסה נדחתה',again:'נסה שוב',done:'סיום',
+ why:{none:'לא נמצא רכב בתמונה.',screen:'זה נראה כמו מסך, הדפסה או צעצוע, לא רכב אמיתי.',far:'הרכב קטן מדי בפריים. התקרב לרכב אחד.',multi:'יש כמה רכבים בפריים. התקרב לרכב אחד בלבד.',unsure:'לא הצלחתי לזהות. נסה זווית אחרת ובתאורה טובה.',same:'כבר תפסת את הרכב הזה בדיוק (אותה לוחית).',gps:'תפסת הרבה רכבים באזור הזה בשעה האחרונה. המשך הלאה וחזור אחר כך.'},
+ err:{not_granted:'זיהוי הרכב צריך את האישור שלך להשתמש ב-Claude. לחץ שוב על הכפתור ואשר.',rate_limited:'יותר מדי סריקות כרגע. חכה קצת ונסה שוב.',session_expired:'התחבר שוב ל-Claude ונסה שוב.',image_rejected:'לא הצלחתי לקרוא את התמונה. נסה אחרת.',gen:'משהו השתבש בזיהוי. נסה שוב.',off:'זיהוי רכבים לא זמין כאן. פתח את האפליקציה ב-Claude כשאתה מחובר.'},
+ rar:['רגיל','נדיר','אפי','אגדי'],
+ cat:{suv:'ג׳יפים ו-SUV',sport:'ספורט',everyday:'יומיומיים',classic:'קלאסיים',moto:'אופנועים',ev:'חשמליים',truck:'טנדרים ומסחריות'},
+ models:'דגמים',catches:'תפיסות',coins:'מטבעות',cats:'קטגוריות',all:'כל הקטגוריות',
+ emptyT:'המוסך שלך ריק',emptyB:'עבור לסריקה ותפוס את הרכב הראשון שלך.',emptyC:'עוד לא נתפס כלום בקטגוריה הזו.',
+ conf:'ביטחון ה-AI',del:'הסר מהמוסך',delq:'לחץ שוב כדי להסיר',
+ global:'כל הזמנים',weekly:'השבוע',bycat:'קטגוריה',you:'את/ה',pts:'נק׳',cars:'דגמים',sample:'שאר השחקנים הם נתונים לדוגמה עד שנבנה משתמשים ומשחק אונליין.',
+ shopB:'קונים במטבעות את המראה של הפרופיל.',kinds:{bg:'רקעים',fr:'מסגרות',bd:'תגים',fx:'אפקטים'},
+ items:{'bg-carbon':'קרבון','bg-midnight':'חצות','bg-track':'יום מסלול','bg-chrome':'כרום','bg-ember':'גחלת','fr-silver':'כסף','fr-gold':'זהב','fr-ember':'גחלת','bd-night':'צייד לילה','bd-jdm':'JDM','bd-off':'שטח','bd-coll':'אספן','fx-shine':'ברק','fx-glow':'זוהר'},
+ use:'הפעל',inuse:'פעיל',
+ recent:'תפיסות אחרונות',rank:'מקום',driver:'נהג',
+ about:'גרסת ניסיון. התפיסות והתמונות נשמרות רק בטלפון הזה. לוחיות ופרצופים מטושטשים לפני שהתמונה נשמרת, ונשמר רק קוד שנוצר מהלוחית, אף פעם לא הלוחית עצמה.',
+ local:'נשמר רק בטלפון הזה.',key:'מפתח Claude API',keyB:'זיהוי הרכבים משתמש במפתח ה-API שלך מ-Anthropic. הוא נשאר בטלפון הזה ונשלח רק ל-Anthropic.',keySave:'שמור מפתח',keyOk:'המפתח נשמר',keyNeed:'הוסף את מפתח ה-API בפרופיל כדי להתחיל לסרוק.',keyGo:'הוסף מפתח API',camOff:'הגישה למצלמה כבויה. אשר מצלמה לאתר הזה בהגדרות הדפדפן ונסה שוב.',camTry:'הפעל מצלמה',badKey:'מפתח ה-API נדחה. בדוק אותו בפרופיל.',noCredit:'נגמר הקרדיט בחשבון Anthropic שלך.',loading:'טוען את המוסך…',ago:m=>m<1?'עכשיו':m<60?`לפני ${m} דק׳`:m<1440?`לפני ${Math.round(m/60)} שע׳`:`לפני ${Math.round(m/1440)} ימים`}};
+
+// ---------- state ----------
+const ls={get(k,d){try{const v=localStorage.getItem('revv.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('revv.'+k,JSON.stringify(v))}catch{}}};
+const S={tab:'cam',lang:ls.get('lang','en'),openCat:null,lb:'global',lbCat:'suv',cool:ls.get('cool',0),busy:false,loaded:false,
+ catches:[],prof:{bought:[],eq:{},name:''},mode:'none'};
+const L=()=>T[S.lang];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const now=()=>Date.now();
+let stream=null,camErr=false;
+
+const spent=()=>S.prof.bought.reduce((a,id)=>a+(SHOP.find(i=>i.id===id)?.p||0),0);
+const coins=()=>WELCOME+S.catches.reduce((a,c)=>a+(c.coins||0),0)-spent();
+const mkey=c=>(c.make+'|'+c.model).toLowerCase();
+const models=()=>new Set(S.catches.map(mkey)).size;
+const catModels=k=>new Set(S.catches.filter(c=>c.cat===k).map(mkey)).size;
+const pts=list=>list.reduce((a,c)=>a+(c.coins||0),0);
+const URLS=new Map();const photoUrl=c=>{if(!c.blob)return '';if(!URLS.has(c.id))URLS.set(c.id,URL.createObjectURL(c.blob));return URLS.get(c.id)};
+const apiKey=()=>ls.get('key','');
+const first=s=>[...String(s)][0]||'?';
+
+// ---------- icons ----------
+const I={
+ garage:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10l9-6 9 6v10H3z"/><path d="M7 20v-6h10v6M7 17h10"/></svg>',
+ ranks:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20v-7h5v7M9.5 20V5h5v15M15 20v-10h5v10"/></svg>',
+ scan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M4 12h16"/></svg>',
+ shop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+ profile:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1-3.5 3.6-5 7-5s6 1.5 7 5"/></svg>',
+ x:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ chev:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>'};
+const W2=(d,extra='')=>`<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/>${extra}</svg>`;
+const WH=(a,b,y=21.5)=>`<circle cx="${a}" cy="${y}" r="2.6" fill="var(--s2)"/><circle cx="${b}" cy="${y}" r="2.6" fill="var(--s2)"/>`;
+const CI={
+ suv:W2('M3 21v-5l3-1 3-6h13l3 6 4 1v5z',WH(9,23,22)),
+ sport:W2('M2 21v-2.5l6-2 5-4h8l6 4 3 1V21z',WH(8.5,23.5)),
+ everyday:W2('M3 21v-4l4-1.5 4-5h9l4 5 5 1.5v4z',WH(9,23)),
+ classic:W2('M3 21c0-4 3-5 6-5 1-4 4-6 7-6s6 2 7 6c3 0 6 1 6 5z',WH(9,23)),
+ moto:W2('M7 21l5-7h7l6 7M19 14l2-4h3M12 14l-2-3','<circle cx="7" cy="21" r="4"/><circle cx="25" cy="21" r="4"/>'),
+ ev:W2('M3 21v-3.5l5-2 5-4.5h8l5 4.5 3 1.5V21zM16 3l-2 4h4l-2 4',WH(9,23)),
+ truck:W2('M2 21V9h16v12zM18 13h6l5 4v4H18',WH(8,23,22))};
+const GHOST='<svg class="ghost" viewBox="0 0 200 90" aria-hidden="true"><path d="M10 70 Q12 54 46 49 L78 33 Q104 25 132 32 L170 48 Q190 52 190 64 L190 70 Z M40 70 a16 16 0 0 0 32 0 M128 70 a16 16 0 0 0 32 0"/></svg>';
+const NAV=[['garage','garage'],['ranks','ranks'],['cam','scan'],['shop','shop'],['profile','profile']];
+
+// ---------- screens ----------
+let anim='';
+const cls=()=>{const a=anim;anim='';return a};
+function vCam(){
+ const l=L(),left=Math.max(0,Math.ceil((S.cool-now())/1000)),nokey=!apiKey();
+ return `<section class="scr cam ${cls()}" id="scr">
+  <div class="vf" id="vf"><video id="vid" autoplay playsinline muted></video>${camErr?`<div class="camerr"><span>${esc(l.camOff)}</span><button class="btn" id="camtry">${esc(l.camTry)}</button></div>`:GHOST}<div class="br"><i></i><i></i><i></i><i></i></div>
+   <div class="chip">${esc(l.idle)}</div><div class="hint">${nokey?`<button class="btn" id="keygo" style="width:auto;display:inline-flex;padding:0 20px;margin:0">${esc(l.keyGo)}</button>`:esc(left?l.wait+' '+left+'s':l.tap)}</div></div>
+  <div class="shootrow"><button class="shutter" id="shutter" ${left||nokey||camErr?'disabled':''} aria-label="${esc(l.scan)}">${left?`<b>${left}</b>`:''}</button></div>
+ </section>`;
+}
+async function camOn(){
+ const v=$('vid');if(!v)return;
+ if(!stream){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false});camErr=false}catch(e){camErr=true;return render()}}
+ if(S.tab!=='cam'){camOff();return}
+ const v2=$('vid');if(v2&&v2.srcObject!==stream){v2.srcObject=stream;v2.play().catch(()=>{})}
+}
+function camOff(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)camOff();else if(S.tab==='cam'&&!S.busy)camOn()});
+function grab(){
+ const v=$('vid'),vf=$('vf');if(!v||!v.videoWidth)return null;
+ const W=vf.clientWidth,H=vf.clientHeight,vw=v.videoWidth,vh=v.videoHeight,k=Math.max(W/vw,H/vh),sw=W/k,sh=H/k,sx=(vw-sw)/2,sy=(vh-sh)/2;
+ const out=Math.min(1,1600/Math.max(sw,sh)),cv=document.createElement('canvas');cv.width=Math.round(sw*out);cv.height=Math.round(sh*out);
+ cv.getContext('2d').drawImage(v,sx,sy,sw,sh,0,0,cv.width,cv.height);
+ return new Promise(r=>cv.toBlob(r,'image/jpeg',.9));
+}
+const where=()=>new Promise(ok=>{if(!navigator.geolocation)return ok(null);navigator.geolocation.getCurrentPosition(p=>ok([p.coords.latitude,p.coords.longitude]),()=>ok(null),{timeout:6000,maximumAge:60000,enableHighAccuracy:false})});
+function dist(a,b){const R=6371e3,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t,x=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function catRow(c){const l=L(),n=catModels(c.id);return `<button class="cat" data-cat="${c.id}"><span class="ic">${CI[c.id]}</span><span><b>${esc(l.cat[c.id])}</b><div class="bar"><i style="width:${Math.min(100,n/c.goal*100)}%"></i></div></span><span class="n">${n}/${c.goal}</span></button>`}
+function tile(c,i){const l=L(),u=photoUrl(c);return `<button class="tile" data-car="${esc(c.id)}" style="animation-delay:${i*40}ms">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:'<span class="ph"></span>'}<div><b dir="auto">${esc(c.make+' '+c.model)}</b><span class="rar c${c.r}">${esc(l.rar[c.r])}</span></div></button>`}
+function vGarage(){
+ const l=L();
+ if(S.openCat){const list=S.catches.filter(c=>c.cat===S.openCat).sort((a,b)=>b.ts-a.ts),g=CATS.find(c=>c.id===S.openCat);
+  return `<section class="scr ${cls()}" id="scr"><button class="back" id="back">${I.chev}${esc(l.all)}</button><h2>${esc(l.cat[S.openCat])}</h2><p class="muted" style="margin:0 0 14px">${catModels(S.openCat)}/${g.goal} ${esc(l.models)}</p>
+  ${list.length?`<div class="tiles">${list.map(tile).join('')}</div>`:`<div class="empty"><span class="muted">${esc(l.emptyC)}</span></div>`}</section>`}
+ const recent=S.catches.slice().sort((a,b)=>b.ts-a.ts).slice(0,4);
+ return `<section class="scr ${cls()}" id="scr">
+ <div class="stats" style="margin-top:4px"><div><b>${models()}</b><span>${esc(l.models)}</span></div><div><b>${S.catches.length}</b><span>${esc(l.catches)}</span></div><div><b>${coins()}</b><span>${esc(l.coins)}</span></div></div>
+ ${!S.loaded?`<p class="muted">${esc(l.loading)}</p>`:''}
+ ${S.loaded&&!S.catches.length?`<div class="empty"><b>${esc(l.emptyT)}</b><span class="muted">${esc(l.emptyB)}</span></div>`:''}
+ ${recent.length?`<h3>${esc(l.recent)}</h3><div class="tiles">${recent.map(tile).join('')}</div>`:''}
+ <h3>${esc(l.cats)}</h3><div class="cats">${CATS.map(catRow).join('')}</div>
+ ${S.mode==='local'?`<p class="note">${esc(l.local)}</p>`:''}</section>`;
+}
+function board(){
+ const l=L(),wk=now()-7*864e5,mine=S.lb==='global'?pts(S.catches):S.lb==='weekly'?pts(S.catches.filter(c=>c.ts>wk)):catModels(S.lbCat);
+ const r=PLAYERS.map(p=>({n:p[0],v:S.lb==='global'?p[1]:S.lb==='weekly'?p[2]:p[3][S.lbCat]}));
+ r.push({n:S.prof.name||l.you,v:mine,me:1});return r.sort((a,b)=>b.v-a.v||(b.me?1:-1));
+}
+function vRanks(){
+ const l=L(),r=board(),ks=['global','weekly','bycat'];
+ return `<section class="scr ${cls()}" id="scr">
+ <div class="seg" id="seg"><span class="knob" id="knob"></span>${ks.map(k=>`<button data-lb="${k}" aria-pressed="${S.lb===k}">${esc(l[k])}</button>`).join('')}</div>
+ ${S.lb==='bycat'?`<div class="catsel">${CATS.map(c=>`<button data-lbc="${c.id}" aria-pressed="${S.lbCat===c.id}">${esc(l.cat[c.id])}</button>`).join('')}</div>`:''}
+ <ol class="rows">${r.map((x,i)=>`<li class="${x.me?'me':''} ${i<3?'top':''}" style="animation-delay:${i*35}ms"><span class="n">${i+1}</span><span class="av">${esc(first(x.n))}</span><bdi>${esc(x.n)}</bdi><span class="s">${x.v} ${esc(S.lb==='bycat'?l.cars:l.pts)}</span></li>`).join('')}</ol>
+ <p class="note">${esc(l.sample)}</p></section>`;
+}
+function swatch(it){
+ if(it.k==='bg')return `<div class="sw" style="background:${it.v}"></div>`;
+ if(it.k==='fr')return `<div class="sw" style="background:var(--s2)"><span class="ava" style="width:46px;height:46px;font-size:18px;margin:0;border-color:${it.v}">R</span></div>`;
+ if(it.k==='bd')return `<div class="sw" style="background:var(--s2)"><span class="badge" style="margin:0">${esc(L().items[it.id])}</span></div>`;
+ return `<div class="sw ${it.id}" style="background:linear-gradient(150deg,#121a33,#05060a)"></div>`;
+}
+function vShop(){
+ const l=L(),c=coins();
+ return `<section class="scr ${cls()}" id="scr"><p class="muted" style="margin:4px 0 0">${esc(l.shopB)}</p>
+ ${['bg','fr','bd','fx'].map(k=>`<h3>${esc(l.kinds[k])}</h3><div class="items">${SHOP.filter(i=>i.k===k).map(it=>{const has=S.prof.bought.includes(it.id),on=S.prof.eq[k]===it.id;
+  return `<div class="item">${swatch(it)}<b>${esc(l.items[it.id])}</b><button class="buy ${on?'on':has?'':'go'}" data-item="${it.id}" ${!has&&c<it.p?'disabled':''}>${on?esc(l.inuse):has?esc(l.use):`<span class="ci"></span>${it.p}`}</button></div>`}).join('')}</div>`).join('')}</section>`;
+}
+function vProfile(){
+ const l=L(),g=k=>SHOP.find(i=>i.id===S.prof.eq[k]),bg=g('bg'),fr=g('fr'),bd=g('bd'),fx=g('fx'),nm=S.prof.name||'';
+ const rank=board().findIndex(x=>x.me)+1,feed=S.catches.slice().sort((a,b)=>b.ts-a.ts).slice(0,12);
+ return `<section class="scr ${cls()}" id="scr">
+ <div class="hero ${fx?fx.id:''}" style="background:${bg?bg.v:'linear-gradient(150deg,#1c1f26,#0b0c0f)'}"><div class="ava" style="border-color:${fr?fr.v:'#3a3f4a'}">${esc(first(nm||l.driver).toUpperCase())}</div>
+  <input class="name" id="pname" value="${esc(nm)}" placeholder="${esc(l.driver)}" maxlength="24" aria-label="Name">${bd?`<span class="badge">${esc(l.items[bd.id])}</span>`:''}</div>
+ <div class="stats"><div><b>${models()}</b><span>${esc(l.models)}</span></div><div><b>${coins()}</b><span>${esc(l.coins)}</span></div><div><b>#${rank}</b><span>${esc(l.rank)}</span></div></div>
+ <h3>${esc(l.recent)}</h3>${feed.length?`<div class="feed">${feed.map(c=>{const u=photoUrl(c);return `<button class="post" data-car="${esc(c.id)}">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:'<span class="ph"></span>'}<span><b dir="auto">${esc(c.make+' '+c.model)}</b><span class="muted">${esc(c.year)} · ${esc(l.cat[c.cat]||'')}</span><br><span class="rar c${c.r}">${esc(l.rar[c.r])}</span> <span class="muted">· ${esc(l.ago(Math.round((now()-c.ts)/6e4)))}</span></span></button>`}).join('')}</div>`:`<div class="empty"><span class="muted">${esc(l.emptyB)}</span></div>`}
+ <div class="set card" style="background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:14px"><b>${esc(l.key)}</b><p class="muted" style="margin:4px 0 0">${esc(l.keyB)}</p><input class="field" id="apikey" type="password" autocomplete="off" placeholder="sk-ant-..." value="${apiKey()?'••••••••••••':''}" aria-label="${esc(l.key)}"><button class="btn ghost" id="keysave">${esc(l.keySave)}</button></div>
+ <p class="note">${esc(l.about)}</p></section>`;
+}
+const V={cam:vCam,garage:vGarage,ranks:vRanks,shop:vShop,profile:vProfile};
+
+// ---------- render ----------
+function chrome(){
+ const l=L(),he=S.lang==='he',nav=$('nav');
+ document.documentElement.lang=he?'he':'en';document.documentElement.dir=he?'rtl':'ltr';
+ $('l-en').setAttribute('aria-pressed',!he);$('l-he').setAttribute('aria-pressed',he);
+ $('ttl').textContent=l[NAV.find(n=>n[0]===S.tab)[1]];
+ $('coinN').textContent=coins();
+ nav.classList.toggle('nocam',S.tab==='cam');
+ if(!nav.querySelector('[data-tab]'))nav.insertAdjacentHTML('beforeend',NAV.map(([t,k])=>`<button data-tab="${t}" class="${t==='cam'?'scan':''}">${t==='cam'?`<span class="fab">${I.scan}</span>`:`${I[k]}<span class="lbl"></span>`}</button>`).join(''));
+ nav.querySelectorAll('[data-tab]').forEach((b,i)=>{b.setAttribute('aria-current',b.dataset.tab===S.tab);const s=b.querySelector('.lbl');if(s)s.textContent=l[NAV[i][1]];else b.setAttribute('aria-label',l.scan)});
+ pill();setTimeout(pill,400);
+}
+function pill(){const nav=$('nav'),b=nav.querySelector('[aria-current=true]:not(.scan)'),p=$('pill');if(!b){p.style.opacity=0;return}const nr=nav.getBoundingClientRect(),r=b.getBoundingClientRect();p.style.opacity=1;p.style.left=(r.left-nr.left+6)+'px';p.style.width=Math.max(0,r.width-12)+'px'}
+function knob(){const s=$('seg');if(!s)return;const b=s.querySelector('[aria-pressed=true]'),k=$('knob');k.style.left=b.offsetLeft+'px';k.style.width=b.offsetWidth+'px'}
+function render(){if(S.busy)return chrome();const old=$('scr'),st=old?.scrollTop||0,keep=!anim;$('main').innerHTML=V[S.tab]();if(keep&&$('scr'))$('scr').scrollTop=st;chrome();knob();if(S.tab==='cam')camOn();else camOff()}
+const ORDER=NAV.map(n=>n[0]);
+function go(tab){if(S.busy||(tab===S.tab&&!S.openCat))return;anim=ORDER.indexOf(tab)<ORDER.indexOf(S.tab)?'a-back':'a-in';S.tab=tab;S.openCat=null;render()}
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;$('app').append(d);setTimeout(()=>d.remove(),2400)}
+function bumpCoins(){const e=$('coins');e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
+const ro=new ResizeObserver(()=>{pill();knob()});ro.observe(document.body);
+
+// ---------- sheet ----------
+function sheet(html,onClose){
+ closeSheet(true);const bg=document.createElement('div');bg.className='sheetbg';bg.id='sbg';const s=document.createElement('div');s.className='sheet';s.id='sheet';s.innerHTML='<div class="grab"></div>'+html;
+ const close=()=>{closeSheet();onClose?.()};bg.onclick=close;s.querySelector('[data-close]')?.addEventListener('click',close);$('app').append(bg,s);return s}
+function closeSheet(instant){const s=$('sheet'),b=$('sbg');if(!s)return;s.id='';b.id='';if(instant){s.remove();b.remove();return}s.classList.add('out');b.style.transition='opacity .28s';b.style.opacity=0;setTimeout(()=>{s.remove();b.remove()},280)}
+function detail(id){
+ const l=L(),c=S.catches.find(x=>x.id===id);if(!c)return;const u=photoUrl(c);
+ const s=sheet(`${u?`<img class="photo" src="${esc(u)}" alt="">`:''}<div class="big" dir="auto">${esc(c.make+' '+c.model)}</div><div class="muted">${esc(c.year)} · ${esc(l.cat[c.cat]||'')}</div>
+ <p style="margin:10px 0 0"><span class="rar c${c.r}">${esc(l.rar[c.r])}</span> <span class="muted">· +${c.coins||0} · ${esc(l.ago(Math.round((now()-c.ts)/6e4)))} · ${esc(l.conf)} ${Math.round((c.conf||0)*100)}%</span></p>
+ ${c.note?`<p class="muted" style="margin:6px 0 0">${esc(c.note)}</p>`:''}
+ <button class="btn ghost" data-close>${esc(l.done)}</button><button class="btn danger" id="sdel">${esc(l.del)}</button>`);
+ let armed=false;s.querySelector('#sdel').onclick=async e=>{if(!armed){armed=true;e.currentTarget.textContent=l.delq;return}closeSheet();await removeCatch(c)};
+}
+
+// ---------- storage (IndexedDB on this phone) ----------
+const idb=new Promise((ok,no)=>{const r=indexedDB.open('carcatcher',1);r.onupgradeneeded=()=>r.result.createObjectStore('catches',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=async(mode,fn)=>{const d=await idb;return new Promise((ok,no)=>{const t=d.transaction('catches',mode),st=t.objectStore('catches'),q=fn(st);t.oncomplete=()=>ok(q?.result);t.onerror=()=>no(t.error)})};
+function saveProf(){ls.set('prof',S.prof)}
+async function addCatch(c){await tx('readwrite',st=>st.put(c));S.catches.push(c)}
+async function removeCatch(c){try{await tx('readwrite',st=>st.delete(c.id));S.catches=S.catches.filter(x=>x.id!==c.id);render()}catch(e){toast(e?.message||'Delete failed')}}
+async function boot(){
+ S.prof={bought:[],eq:{},name:'',...ls.get('prof',{})};
+ try{S.catches=(await tx('readonly',st=>st.getAll()))||[]}catch{S.catches=[];toast('Storage unavailable')}
+ S.mode='local';S.loaded=true;render();
+ try{navigator.storage?.persist?.()}catch{}
+}
+
+// ---------- image helpers ----------
+const loadImg=f=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(f)});
+function draw(img,max,boxes=[]){
+ const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*k),h=Math.round(img.naturalHeight*k);
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.drawImage(img,0,0,w,h);
+ for(const b of boxes){if(!Array.isArray(b)||b.length<4)continue;let[x0,y0,x1,y1]=b.map(Number);if(![x0,y0,x1,y1].every(isFinite)||x1<=x0||y1<=y0)continue;
+  const px=(x1-x0)*.2,py=(y1-y0)*.3;x0=Math.max(0,x0-px);y0=Math.max(0,y0-py);x1=Math.min(1,x1+px);y1=Math.min(1,y1+py);
+  const bx=x0*w,by=y0*h,bw=Math.max(2,(x1-x0)*w),bh=Math.max(2,(y1-y0)*h),t=document.createElement('canvas');
+  t.width=Math.max(1,Math.round(bw/10));t.height=Math.max(1,Math.round(bh/10));t.getContext('2d').drawImage(cv,bx,by,bw,bh,0,0,t.width,t.height);
+  x.imageSmoothingEnabled=false;x.drawImage(t,0,0,t.width,t.height,bx,by,bw,bh);x.imageSmoothingEnabled=true}
+ return new Promise(r=>cv.toBlob(r,'image/jpeg',.85));
+}
+async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('revv:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch{return ''}}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+// ---------- scan flow ----------
+const PROMPT=`You are the vision checker for a car-spotting collection game. The attached photo was just taken by the player. Reply with ONLY one JSON object, no other text, like:
+{"vehicle":true,"count":1,"screen":false,"box":[0.1,0.3,0.9,0.8],"make":"Toyota","model":"Corolla","year":"2019","cat":"everyday","rarity":0,"confidence":0.9,"plate":"","plate_box":null,"faces":[],"note":"Silver sedan, side view"}
+Fields:
+- vehicle: true if a real car, motorcycle, truck or van is the main subject.
+- count: how many distinct vehicles are prominent (each covering more than about 10% of the image). Ignore small background vehicles.
+- screen: true if this is a photo OF a screen, monitor, phone, printed picture, poster, toy or scale model rather than a real vehicle (look for moiré, pixel grid, bezels, screen glare, flat perspective, print texture).
+- box: tight bounding box of the main vehicle as fractions of image width and height [left, top, right, bottom].
+- make, model: as specific as you can (e.g. "BMW", "M3 Competition"). year: best single year or a short range like "2018-2021".
+- cat: one of "suv" (jeeps, SUVs, 4x4), "sport" (sports cars, coupes, supercars), "classic" (built before about 1990), "moto" (motorcycles, scooters), "ev" (fully electric models), "truck" (pickups, vans, trucks), "everyday" (other everyday cars).
+- rarity: how special this vehicle is to spot on the street: 0 common everyday car; 1 uncommon (premium or enthusiast models, well-kept older cars); 2 epic (high-performance sports cars, exotic or rare classics); 3 legendary (supercars, hypercars, very rare classics, limited editions).
+- confidence: 0 to 1, how sure you are of make and model.
+- plate: the number plate characters if clearly readable, else "". plate_box: its bounding box as fractions, or null.
+- faces: bounding boxes (fractions) of any visible human faces, or [].
+- note: a short neutral description: colour, body style and angle.`;
+
+const b64=blob=>new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.readAsDataURL(blob)});
+async function askClaude(blob,signal){
+ const body={model:'claude-opus-5-5',max_tokens:4000,output_config:{effort:'low'},fallbacks:'default',
+  messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(blob)}},{type:'text',text:PROMPT}]}]};
+ let r;
+ try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'content-type':'application/json','x-api-key':apiKey(),'anthropic-version':'2026-10-21','anthropic-beta':'server-side-fallback-2026-07-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)})}
+ catch(e){throw{code:e?.name==='AbortError'?'cancelled':'gen'}}
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok){const m=String(j?.error?.message||'');throw{code:r.status===401||r.status===403?'auth':r.status===429?'rate_limited':/credit|billing/i.test(m)?'credit':'gen'}}
+ if(j.stop_reason==='refusal')throw{code:'gen'};
+ const text=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+ const m=text.match(/\{[\s\S]*\}/);if(!m)throw{code:'gen'};
+ try{return JSON.parse(m[0])}catch{throw{code:'gen'}}
+}
+function fail(msg){const l=L();S.busy=false;render();sheet(`<div class="big">${esc(l.rej)}</div><p class="muted">${esc(msg)}</p><button class="btn" data-close>${esc(l.again)}</button>`)}
+async function scan(file,posP=Promise.resolve(null)){
+ const l=L(),vf=$('vf');if(!vf||S.busy)return;S.busy=true;camOff();
+ let img;try{img=await loadImg(file)}catch{return fail(l.err.image_rejected)}
+ const W=vf.clientWidth,H=vf.clientHeight,ar=img.naturalWidth/img.naturalHeight,sw=Math.min(W,H*ar),sh=sw/ar;
+ vf.innerHTML=`<div class="stage" id="stage" style="width:${sw}px;height:${sh}px"><img src="${img.src}" alt=""><div class="grid"></div><div class="beam" id="beam"></div><div class="lock" id="lock"><span class="sweep"></span><i></i><i></i><i></i><i></i></div></div><div class="chip" id="chip">${esc(l.st[0])}</div><div class="pct" id="pct"></div><button class="cancel" id="cancel" aria-label="Cancel">${I.x}</button>`;
+ $('shutter').disabled=true;
+ const ctl=new AbortController();$('cancel').onclick=()=>ctl.abort();
+ let si=0;const tick=setInterval(()=>{si=Math.min(si+1,2);const c=$('chip');if(c)c.textContent=l.st[si]},1800);
+ let p=0;const pt=setInterval(()=>{p=Math.min(94,p+Math.max(.3,(94-p)*.04));const e=$('pct');if(e)e.textContent=Math.round(p)+'%'},150);
+ let res,err;
+ try{const blob=await draw(img,1280);res=await askClaude(blob,ctl.signal)}catch(e){err=e}
+ clearInterval(tick);clearInterval(pt);
+ if(err?.code==='cancelled'){S.busy=false;return render()}
+ if(err)return fail(err.code==='auth'?l.badKey:err.code==='credit'?l.noCredit:l.err[err.code]||l.err.gen);
+ // checks
+ const r=res&&typeof res==='object'?res:{},box=Array.isArray(r.box)&&r.box.length===4?r.box.map(v=>Math.min(1,Math.max(0,+v||0))):[.1,.25,.9,.8];
+ const area=Math.max(0,(box[2]-box[0])*(box[3]-box[1]));
+ const make=String(r.make||'').slice(0,40),model=String(r.model||'').slice(0,60),cat=CATS.some(c=>c.id===r.cat)?r.cat:'everyday';
+ const rr=Math.min(3,Math.max(0,Math.round(+r.rarity||0))),conf=Math.min(1,Math.max(0,+r.confidence||0));
+ const plate=String(r.plate||'').toUpperCase().replace(/[^A-Z0-9א-ת]/g,''),ph=plate.length>=4?await hash(plate):'';
+ const pos=await posP;let why=null;
+ const near=pos?S.catches.filter(c=>c.pos&&now()-c.ts<36e5&&dist(c.pos,pos)<300&&c.coins>0).length:0;
+ if(!r.vehicle)why='none';else if(r.screen)why='screen';else if(area<MIN_AREA&&Math.max(box[2]-box[0],box[3]-box[1])<.65)why=(+r.count>1)?'multi':'far';else if(!make||conf<.35)why='unsure';else if(ph&&S.catches.some(c=>c.plate===ph))why='same';else if(near>=8)why='gps';
+ // lock on to the car
+ const lock=$('lock'),beam=$('beam'),chip=$('chip');$('cancel')?.remove();$('pct').textContent='';
+ beam.style.transition='opacity .3s';beam.style.opacity=0;
+ Object.assign(lock.style,{left:box[0]*100+'%',top:box[1]*100+'%',width:(box[2]-box[0])*100+'%',height:(box[3]-box[1])*100+'%'});
+ lock.classList.add('on');chip.textContent=why?l.rej:l.st[3];
+ await sleep(750);
+ if(why){lock.classList.add('bad');await sleep(500);return fail(l.why[why])}
+ lock.classList.add('good');
+ const st=$('stage'),P=[];for(let i=0;i<16;i++)P.push([box[0]+(box[2]-box[0])*(.06+.88*Math.random()),box[1]+(box[3]-box[1])*(.2+.65*Math.random())]);
+ P.sort((a,b)=>a[0]-b[0]);
+ st.insertAdjacentHTML('beforeend',P.map(([x,y],i)=>`<span class="pt" style="left:${x*100}%;top:${y*100}%;animation-delay:${150+i*45}ms"></span>`).join('')+`<svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${P.map(([x,y])=>(x*100).toFixed(1)+','+(y*100).toFixed(1)).join(' ')}"/></svg>`);
+ await sleep(900);chip.textContent=l.saving;
+ const dup=S.catches.some(c=>mkey(c)===mkey({make,model})),gain=dup?0:COIN[rr];
+ const c={id:'c'+now().toString(36)+Math.random().toString(36).slice(2,6),make,model,year:String(r.year||'').slice(0,12),cat,r:rr,coins:gain,ts:now(),conf,note:String(r.note||'').slice(0,90),plate:ph,pos};
+ const boxes=[r.plate_box,...(Array.isArray(r.faces)?r.faces:[])].filter(Boolean);
+ let saved=true;
+ try{
+  const [blob]=await Promise.all([draw(img,1100,boxes),sleep(700)]);
+  c.blob=blob;
+  await addCatch(c);
+ }catch(e){saved=false;toast(e?.message||'Save failed')}
+ S.busy=false;S.cool=now()+COOL;ls.set('cool',S.cool);
+ const u=photoUrl(c)||img.src;
+ sheet(`<img class="photo" src="${esc(u)}" alt=""><p style="margin:14px 0 0"><span class="rar c${rr}">${esc(l.rar[rr])}</span> <span class="muted">· ${esc(dup?l.dupm:l.newc)}</span></p>
+ <div class="big" dir="auto">${esc(make+' '+model)}</div><div class="muted">${esc(c.year)} · ${esc(l.cat[cat])}</div>
+ ${dup?`<p class="muted">${esc(l.dupn)}</p>`:`<div class="earn"><span class="ci"></span>+${gain}</div>`}
+ <button class="btn" data-close>${esc(l.done)}</button>`,()=>{render();if(gain&&saved)bumpCoins()});
+}
+setInterval(()=>{if(S.tab!=='cam'||S.busy||!S.cool)return;const left=Math.ceil((S.cool-now())/1000);if(left>0){const h=document.querySelector('.hint'),b=$('shutter');if(h&&b){h.textContent=L().wait+' '+left+'s';b.innerHTML=`<b>${left}</b>`;b.disabled=true}}else{S.cool=0;if(!$('sheet'))render()}},1000);
+
+// ---------- events ----------
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='l-en'||b.id==='l-he'){S.lang=b.id==='l-he'?'he':'en';ls.set('lang',S.lang);render();return}
+ if(b.dataset.tab)return go(b.dataset.tab);
+ if(b.id==='shutter'){if(S.busy)return;const posP=where();Promise.resolve(grab()).then(bl=>{if(bl)scan(bl,posP)});return}
+ if(b.id==='camtry'){camErr=false;render();return}
+ if(b.id==='keygo')return go('profile');
+ if(b.id==='keysave'){const v=$('apikey').value.trim();if(v&&!v.startsWith('•')){ls.set('key',v);toast(L().keyOk);render()}return}
+ if(b.dataset.cat){anim='a-in';S.openCat=b.dataset.cat;return render()}
+ if(b.id==='back'){anim='a-back';S.openCat=null;return render()}
+ if(b.dataset.car)return detail(b.dataset.car);
+ if(b.dataset.lb){S.lb=b.dataset.lb;render();return}
+ if(b.dataset.lbc){S.lbCat=b.dataset.lbc;render();return}
+ if(b.dataset.item){const it=SHOP.find(i=>i.id===b.dataset.item),has=S.prof.bought.includes(it.id);
+  if(!has){if(coins()<it.p)return;S.prof.bought=[...S.prof.bought,it.id];S.prof.eq={...S.prof.eq,[it.k]:it.id};bumpCoins();toast(L().items[it.id]+' · '+L().inuse)}
+  else S.prof.eq={...S.prof.eq,[it.k]:S.prof.eq[it.k]===it.id?null:it.id};
+  render();saveProf();return}
+});
+let nt;document.addEventListener('input',e=>{if(e.target.id==='pname'){S.prof.name=e.target.value.trim();clearTimeout(nt);nt=setTimeout(saveProf,700)}});
+
+render();boot();
+}
+</script>
+</body>
+</html>
