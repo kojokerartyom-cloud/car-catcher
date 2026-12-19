@@ -143,10 +143,22 @@ h3{font-size:15px;font-weight:700;margin:22px 0 10px;color:var(--soft)}
 .bar i{display:block;height:100%;background:var(--ink);border-radius:9px}
 .cat .n{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.tile{text-align:start;background:var(--s1);border:1px solid var(--line);border-radius:16px;overflow:hidden;animation:pop .4s var(--ease) backwards}
-.tile img,.tile .ph{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--s2)}
-.tile div{padding:8px 10px 10px}
-.tile b{display:block;font-size:14px;font-weight:700;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile{text-align:center;background:#fff;color:#111;border-radius:14px;overflow:hidden;animation:pop .4s var(--ease) backwards;display:flex;flex-direction:column}
+.meta{padding:10px 8px 12px;display:grid;gap:2px;justify-items:center}
+.brand{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#111}
+.tile b{display:block;max-width:100%;font-size:14px;font-weight:500;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .sub{font-size:12px;color:#6b7078}
+.tile .rar{font-size:12px;margin-top:2px}
+.tile .c0{color:#6b7078}.tile .c3{color:#b8901f}
+.show{position:relative;aspect-ratio:4/3;overflow:hidden;background:#f4f5f7;width:100%}
+.show svg.st{position:absolute;inset:0;width:100%;height:100%}
+.show img.car{position:absolute;left:9%;width:82%;bottom:19%;animation:arrive .7s var(--ease)}
+@keyframes arrive{from{opacity:0;transform:translateY(-14px) scale(.96)}}
+.show .rend{position:absolute;left:0;right:0;bottom:42%;text-align:center;font-size:12px;font-weight:600;color:#111}
+.show .rend i{display:block;width:46%;height:38px;margin:0 auto 8px;border-radius:40% 45% 18% 18%;background:linear-gradient(90deg,#d9dce1 25%,#eceef1 50%,#d9dce1 75%) 0 0/200% 100%;animation:shim 1.2s linear infinite}
+@keyframes shim{to{background-position:-200% 0}}
+.sheet .show{border-radius:16px}
+.ph2{font-size:13px;color:var(--soft);margin:16px 0 6px}
 @keyframes pop{from{opacity:0;transform:translateY(8px)}}
 .back{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-weight:600;color:var(--soft)}
 [dir=rtl] .back svg{transform:scaleX(-1)}
@@ -226,12 +238,12 @@ const PLAYERS=[['Maya',2140,380,{suv:22,sport:9,everyday:31,classic:6,moto:4,ev:
 
 const T={
 en:{scan:'Scan',garage:'Garage',ranks:'Ranks',shop:'Shop',profile:'Profile',
- idle:'One car, filling most of the frame',tap:'Aim at one car and tap the shutter',wait:'Next catch in',
+ idle:'One whole car, filling most of the frame',tap:'Aim at one car and tap the shutter',wait:'Next catch in',
  st:['Analysing frame','Checking it’s a real vehicle','Identifying make and model','Locking on'],
  saving:'Saving to your garage',
  newc:'New model',dupm:'Already in your garage',dupn:'Saved to your history. The same model again earns no coins.',
  rej:'Catch rejected',again:'Try again',done:'Done',
- why:{none:'No vehicle found in this photo.',screen:'This looks like a screen, a print or a toy, not a real vehicle.',far:'The car is too small in the frame. Get closer to one car.',multi:'Several cars in the frame. Get closer to just one.',unsure:'Couldn’t identify this one. Try another angle in good light.',same:'You already caught this exact car (same number plate).',gps:'You’ve caught a lot of cars around here in the last hour. Move on and come back later.'},
+ why:{none:'No vehicle found in this photo.',screen:'This looks like a screen, a print or a toy, not a real vehicle.',far:'The car is too small in the frame. Get closer to one car.',multi:'Several cars in the frame. Get closer to just one.',unsure:'Couldn’t identify this one. Try another angle in good light.',same:'You already caught this exact car (same number plate).',dup:'This model and year is already in your garage. No points for catching it again.',cut:'Only part of the car is in the frame. Step back so the whole car fits.',gps:'You’ve caught a lot of cars around here in the last hour. Move on and come back later.'},
  err:{not_granted:'Car recognition needs your permission to use Claude. Tap the shutter again and allow it.',rate_limited:'Too many scans for now. Wait a bit and try again.',session_expired:'Sign in to Claude again, then retry.',image_rejected:'That photo couldn’t be read. Try another.',gen:'Something went wrong with recognition. Try again.',off:'Car recognition isn’t available here. Open this app in Claude while signed in.'},
  rar:['Common','Rare','Epic','Legendary'],
  cat:{suv:'Jeeps & SUVs',sport:'Sports',everyday:'Everyday',classic:'Classics',moto:'Motorcycles',ev:'Electric',truck:'Trucks & vans'},
@@ -244,14 +256,14 @@ en:{scan:'Scan',garage:'Garage',ranks:'Ranks',shop:'Shop',profile:'Profile',
  use:'Use',inuse:'In use',
  recent:'Recent catches',rank:'Rank',driver:'Driver',
  about:'Test version. Catches and photos are saved on this phone only. Plates and faces are pixelated before a photo is saved, and only a code made from the plate is kept, never the plate itself.',
- local:'Saved on this phone only.',key:'Claude API key',keyB:'Car recognition uses your own Anthropic API key. It stays on this phone and is only sent to Anthropic.',keySave:'Save key',keyOk:'Key saved',keyNeed:'Add your API key in Profile to start scanning.',keyGo:'Add API key',camOff:'Camera access is off. Allow the camera for this site in your browser settings, then try again.',camTry:'Turn on camera',badKey:'The API key was rejected. Check it in Profile.',noCredit:'Your Anthropic account is out of credit.',loading:'Loading your garage…',ago:m=>m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'},
+ local:'Saved on this phone only.',rend:'Preparing showroom…',showT:'Showroom',redraw:'Redraw illustration',drawNow:'Draw illustration',artFail:'Couldn’t draw this car. Try again from its card.',key:'Claude API key',keyB:'Car recognition uses your own Anthropic API key. It stays on this phone and is only sent to Anthropic.',keySave:'Save key',keyOk:'Key saved',keyNeed:'Add your API key in Profile to start scanning.',keyGo:'Add API key',camOff:'Camera access is off. Allow the camera for this site in your browser settings, then try again.',camTry:'Turn on camera',badKey:'The API key was rejected. Check it in Profile.',noCredit:'Your Anthropic account is out of credit.',loading:'Loading your garage…',ago:m=>m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'},
 he:{scan:'סריקה',garage:'מוסך',ranks:'טבלה',shop:'חנות',profile:'פרופיל',
- idle:'רכב אחד, שממלא את רוב הפריים',tap:'כוון לרכב אחד ולחץ על הכפתור',wait:'תפיסה הבאה בעוד',
+ idle:'רכב אחד שלם, שממלא את רוב הפריים',tap:'כוון לרכב אחד ולחץ על הכפתור',wait:'תפיסה הבאה בעוד',
  st:['מנתח את הפריים','בודק שזה רכב אמיתי','מזהה יצרן ודגם','ננעל על הרכב'],
  saving:'שומר במוסך שלך',
  newc:'דגם חדש',dupm:'כבר במוסך שלך',dupn:'נשמר בהיסטוריה. אותו דגם שוב לא מזכה במטבעות.',
  rej:'התפיסה נדחתה',again:'נסה שוב',done:'סיום',
- why:{none:'לא נמצא רכב בתמונה.',screen:'זה נראה כמו מסך, הדפסה או צעצוע, לא רכב אמיתי.',far:'הרכב קטן מדי בפריים. התקרב לרכב אחד.',multi:'יש כמה רכבים בפריים. התקרב לרכב אחד בלבד.',unsure:'לא הצלחתי לזהות. נסה זווית אחרת ובתאורה טובה.',same:'כבר תפסת את הרכב הזה בדיוק (אותה לוחית).',gps:'תפסת הרבה רכבים באזור הזה בשעה האחרונה. המשך הלאה וחזור אחר כך.'},
+ why:{none:'לא נמצא רכב בתמונה.',screen:'זה נראה כמו מסך, הדפסה או צעצוע, לא רכב אמיתי.',far:'הרכב קטן מדי בפריים. התקרב לרכב אחד.',multi:'יש כמה רכבים בפריים. התקרב לרכב אחד בלבד.',unsure:'לא הצלחתי לזהות. נסה זווית אחרת ובתאורה טובה.',same:'כבר תפסת את הרכב הזה בדיוק (אותה לוחית).',dup:'הדגם והשנה האלה כבר במוסך שלך. אין נקודות על תפיסה חוזרת.',cut:'רק חלק מהרכב בפריים. התרחק כך שכל הרכב ייכנס.',gps:'תפסת הרבה רכבים באזור הזה בשעה האחרונה. המשך הלאה וחזור אחר כך.'},
  err:{not_granted:'זיהוי הרכב צריך את האישור שלך להשתמש ב-Claude. לחץ שוב על הכפתור ואשר.',rate_limited:'יותר מדי סריקות כרגע. חכה קצת ונסה שוב.',session_expired:'התחבר שוב ל-Claude ונסה שוב.',image_rejected:'לא הצלחתי לקרוא את התמונה. נסה אחרת.',gen:'משהו השתבש בזיהוי. נסה שוב.',off:'זיהוי רכבים לא זמין כאן. פתח את האפליקציה ב-Claude כשאתה מחובר.'},
  rar:['רגיל','נדיר','אפי','אגדי'],
  cat:{suv:'ג׳יפים ו-SUV',sport:'ספורט',everyday:'יומיומיים',classic:'קלאסיים',moto:'אופנועים',ev:'חשמליים',truck:'טנדרים ומסחריות'},
@@ -264,7 +276,7 @@ he:{scan:'סריקה',garage:'מוסך',ranks:'טבלה',shop:'חנות',profile
  use:'הפעל',inuse:'פעיל',
  recent:'תפיסות אחרונות',rank:'מקום',driver:'נהג',
  about:'גרסת ניסיון. התפיסות והתמונות נשמרות רק בטלפון הזה. לוחיות ופרצופים מטושטשים לפני שהתמונה נשמרת, ונשמר רק קוד שנוצר מהלוחית, אף פעם לא הלוחית עצמה.',
- local:'נשמר רק בטלפון הזה.',key:'מפתח Claude API',keyB:'זיהוי הרכבים משתמש במפתח ה-API שלך מ-Anthropic. הוא נשאר בטלפון הזה ונשלח רק ל-Anthropic.',keySave:'שמור מפתח',keyOk:'המפתח נשמר',keyNeed:'הוסף את מפתח ה-API בפרופיל כדי להתחיל לסרוק.',keyGo:'הוסף מפתח API',camOff:'הגישה למצלמה כבויה. אשר מצלמה לאתר הזה בהגדרות הדפדפן ונסה שוב.',camTry:'הפעל מצלמה',badKey:'מפתח ה-API נדחה. בדוק אותו בפרופיל.',noCredit:'נגמר הקרדיט בחשבון Anthropic שלך.',loading:'טוען את המוסך…',ago:m=>m<1?'עכשיו':m<60?`לפני ${m} דק׳`:m<1440?`לפני ${Math.round(m/60)} שע׳`:`לפני ${Math.round(m/1440)} ימים`}};
+ local:'נשמר רק בטלפון הזה.',rend:'מכין את האולם…',showT:'אולם תצוגה',redraw:'צייר מחדש',drawNow:'צייר איור',artFail:'לא הצלחתי לצייר את הרכב. נסה שוב מהכרטיס שלו.',key:'מפתח Claude API',keyB:'זיהוי הרכבים משתמש במפתח ה-API שלך מ-Anthropic. הוא נשאר בטלפון הזה ונשלח רק ל-Anthropic.',keySave:'שמור מפתח',keyOk:'המפתח נשמר',keyNeed:'הוסף את מפתח ה-API בפרופיל כדי להתחיל לסרוק.',keyGo:'הוסף מפתח API',camOff:'הגישה למצלמה כבויה. אשר מצלמה לאתר הזה בהגדרות הדפדפן ונסה שוב.',camTry:'הפעל מצלמה',badKey:'מפתח ה-API נדחה. בדוק אותו בפרופיל.',noCredit:'נגמר הקרדיט בחשבון Anthropic שלך.',loading:'טוען את המוסך…',ago:m=>m<1?'עכשיו':m<60?`לפני ${m} דק׳`:m<1440?`לפני ${Math.round(m/60)} שע׳`:`לפני ${Math.round(m/1440)} ימים`}};
 
 // ---------- state ----------
 const ls={get(k,d){try{const v=localStorage.getItem('revv.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('revv.'+k,JSON.stringify(v))}catch{}}};
@@ -278,7 +290,7 @@ let stream=null,camErr=false;
 
 const spent=()=>S.prof.bought.reduce((a,id)=>a+(SHOP.find(i=>i.id===id)?.p||0),0);
 const coins=()=>WELCOME+S.catches.reduce((a,c)=>a+(c.coins||0),0)-spent();
-const mkey=c=>(c.make+'|'+c.model).toLowerCase();
+const mkey=c=>(c.make+'|'+c.model+'|'+c.year).toLowerCase().replace(/\s+/g,' ').trim();
 const models=()=>new Set(S.catches.map(mkey)).size;
 const catModels=k=>new Set(S.catches.filter(c=>c.cat===k).map(mkey)).size;
 const pts=list=>list.reduce((a,c)=>a+(c.coins||0),0);
@@ -337,7 +349,10 @@ function grab(){
 const where=()=>new Promise(ok=>{if(!navigator.geolocation)return ok(null);navigator.geolocation.getCurrentPosition(p=>ok([p.coords.latitude,p.coords.longitude]),()=>ok(null),{timeout:6000,maximumAge:60000,enableHighAccuracy:false})});
 function dist(a,b){const R=6371e3,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t,x=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 function catRow(c){const l=L(),n=catModels(c.id);return `<button class="cat" data-cat="${c.id}"><span class="ic">${CI[c.id]}</span><span><b>${esc(l.cat[c.id])}</b><div class="bar"><i style="width:${Math.min(100,n/c.goal*100)}%"></i></div></span><span class="n">${n}/${c.goal}</span></button>`}
-function tile(c,i){const l=L(),u=photoUrl(c);return `<button class="tile" data-car="${esc(c.id)}" style="animation-delay:${i*40}ms">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:'<span class="ph"></span>'}<div><b dir="auto">${esc(c.make+' '+c.model)}</b><span class="rar c${c.r}">${esc(l.rar[c.r])}</span></div></button>`}
+const STAGE=`<svg class="st" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="ck" width="56" height="56" patternUnits="userSpaceOnUse"><rect width="56" height="56" fill="#ececee"/><rect width="28" height="28" fill="#1a1a1a"/><rect x="28" y="28" width="28" height="28" fill="#1a1a1a"/></pattern><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset="1" stop-color="#f4f5f7" stop-opacity="0"/></linearGradient><clipPath id="fc"><rect y="196" width="400" height="104"/></clipPath></defs><rect width="400" height="300" fill="#f4f5f7"/><g fill="#1a1a1a" opacity=".9"><rect x="0" y="40" width="400" height="5"/><rect x="0" y="52" width="400" height="2"/></g><g fill="#1a1a1a"><rect x="14" y="60" width="18" height="136"/><rect x="48" y="60" width="12" height="136"/><rect x="74" y="60" width="7" height="136"/><rect x="94" y="60" width="3" height="136"/><rect x="368" y="60" width="18" height="136"/><rect x="340" y="60" width="12" height="136"/><rect x="319" y="60" width="7" height="136"/><rect x="303" y="60" width="3" height="136"/></g><path d="M0 0H400V34H0Z" fill="#1a1a1a"/><g stroke="#f4f5f7" stroke-width="1" opacity=".35"><path d="M0 12H400M0 24H400M50 0V34M100 0V34M150 0V34M200 0V34M250 0V34M300 0V34M350 0V34"/></g><rect y="194" width="400" height="3" fill="#1a1a1a"/><g clip-path="url(#fc)"><g transform="translate(200 196) scale(1 .34) rotate(45)"><rect x="-500" y="-500" width="1000" height="1000" fill="url(#ck)"/></g><rect y="196" width="400" height="40" fill="url(#fl)"/></g><ellipse cx="200" cy="278" rx="120" ry="24" fill="#ff4f2e"/><rect x="80" y="252" width="240" height="26" fill="#ff4f2e"/><ellipse cx="200" cy="252" rx="120" ry="22" fill="#d63a1d"/><ellipse cx="200" cy="246" rx="160" ry="30" fill="#1a1a1a"/><ellipse cx="200" cy="242" rx="160" ry="30" fill="#fff" stroke="#1a1a1a" stroke-width="2.5"/><ellipse cx="200" cy="242" rx="122" ry="21" fill="none" stroke="#1a1a1a" stroke-width="1.2" opacity=".5"/><ellipse cx="200" cy="242" rx="82" ry="14" fill="none" stroke="#1a1a1a" stroke-width="1" opacity=".3"/></svg>`;
+const artSrc=c=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(c.art);
+const showroom=c=>`<div class="show" data-show="${esc(c.id)}">${STAGE}${c.art?`<img class="car" src="${esc(artSrc(c))}" alt="${esc(c.make+' '+c.model)}">`:`<span class="rend"><i></i>${esc(L().rend)}</span>`}</div>`;
+function tile(c,i){const l=L();return `<button class="tile" data-car="${esc(c.id)}" style="animation-delay:${i*40}ms">${showroom(c)}<span class="meta"><span class="brand" dir="auto">${esc(c.make)}</span><b dir="auto">${esc(c.model)}</b><span class="sub">${esc(c.year)} · ${esc(l.cat[c.cat]||'')}</span><span class="rar c${c.r}">${esc(l.rar[c.r])}</span></span></button>`}
 function vGarage(){
  const l=L();
  if(S.openCat){const list=S.catches.filter(c=>c.cat===S.openCat).sort((a,b)=>b.ts-a.ts),g=CATS.find(c=>c.id===S.openCat);
@@ -384,7 +399,7 @@ function vProfile(){
  <div class="hero ${fx?fx.id:''}" style="background:${bg?bg.v:'linear-gradient(150deg,#1c1f26,#0b0c0f)'}"><div class="ava" style="border-color:${fr?fr.v:'#3a3f4a'}">${esc(first(nm||l.driver).toUpperCase())}</div>
   <input class="name" id="pname" value="${esc(nm)}" placeholder="${esc(l.driver)}" maxlength="24" aria-label="Name">${bd?`<span class="badge">${esc(l.items[bd.id])}</span>`:''}</div>
  <div class="stats"><div><b>${models()}</b><span>${esc(l.models)}</span></div><div><b>${coins()}</b><span>${esc(l.coins)}</span></div><div><b>#${rank}</b><span>${esc(l.rank)}</span></div></div>
- <h3>${esc(l.recent)}</h3>${feed.length?`<div class="feed">${feed.map(c=>{const u=photoUrl(c);return `<button class="post" data-car="${esc(c.id)}">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:'<span class="ph"></span>'}<span><b dir="auto">${esc(c.make+' '+c.model)}</b><span class="muted">${esc(c.year)} · ${esc(l.cat[c.cat]||'')}</span><br><span class="rar c${c.r}">${esc(l.rar[c.r])}</span> <span class="muted">· ${esc(l.ago(Math.round((now()-c.ts)/6e4)))}</span></span></button>`}).join('')}</div>`:`<div class="empty"><span class="muted">${esc(l.emptyB)}</span></div>`}
+ <h3>${esc(l.recent)}</h3>${feed.length?`<div class="tiles">${feed.map(tile).join('')}</div>`:`<div class="empty"><span class="muted">${esc(l.emptyB)}</span></div>`}
  <div class="set card" style="background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:14px"><b>${esc(l.key)}</b><p class="muted" style="margin:4px 0 0">${esc(l.keyB)}</p><input class="field" id="apikey" type="password" autocomplete="off" placeholder="sk-ant-..." value="${apiKey()?'••••••••••••':''}" aria-label="${esc(l.key)}"><button class="btn ghost" id="keysave">${esc(l.keySave)}</button></div>
  <p class="note">${esc(l.about)}</p></section>`;
 }
@@ -420,8 +435,10 @@ function detail(id){
  const l=L(),c=S.catches.find(x=>x.id===id);if(!c)return;const u=photoUrl(c);
  const s=sheet(`${u?`<img class="photo" src="${esc(u)}" alt="">`:''}<div class="big" dir="auto">${esc(c.make+' '+c.model)}</div><div class="muted">${esc(c.year)} · ${esc(l.cat[c.cat]||'')}</div>
  <p style="margin:10px 0 0"><span class="rar c${c.r}">${esc(l.rar[c.r])}</span> <span class="muted">· +${c.coins||0} · ${esc(l.ago(Math.round((now()-c.ts)/6e4)))} · ${esc(l.conf)} ${Math.round((c.conf||0)*100)}%</span></p>
- ${c.note?`<p class="muted" style="margin:6px 0 0">${esc(c.note)}</p>`:''}
+ <p class="ph2">${esc(l.showT)}</p>${showroom(c)}
+ ${!ART.has(c.id)?`<button class="btn ghost" id="redraw">${esc(c.art?l.redraw:l.drawNow)}</button>`:''}
  <button class="btn ghost" data-close>${esc(l.done)}</button><button class="btn danger" id="sdel">${esc(l.del)}</button>`);
+ s.querySelector('#redraw')?.addEventListener('click',e=>{e.currentTarget.remove();makeArt(c,true)});
  let armed=false;s.querySelector('#sdel').onclick=async e=>{if(!armed){armed=true;e.currentTarget.textContent=l.delq;return}closeSheet();await removeCatch(c)};
 }
 
@@ -431,10 +448,31 @@ const tx=async(mode,fn)=>{const d=await idb;return new Promise((ok,no)=>{const t
 function saveProf(){ls.set('prof',S.prof)}
 async function addCatch(c){await tx('readwrite',st=>st.put(c));S.catches.push(c)}
 async function removeCatch(c){try{await tx('readwrite',st=>st.delete(c.id));S.catches=S.catches.filter(x=>x.id!==c.id);render()}catch(e){toast(e?.message||'Delete failed')}}
+const ART=new Set();let artQ=Promise.resolve();
+function artPrompt(c){return `Draw a ${c.year} ${c.make} ${c.model}${c.color?` in ${c.color}`:''} as an SVG illustration for a car-collecting game.
+Style: bold flat vector illustration like a modern graphic poster. Three-quarter front view: the front of the car points to the left and toward the viewer, camera slightly above, as if the car stands on a turntable in a showroom. Clean dark outlines (#111, 2.5-4px), flat fills in the car's real paint colour with one darker shade for shadow planes and one lighter shade for highlights, dark tinted glass with a simple light reflection streak, light headlights, black tyres with light-grey rims. Include the details that make this exact model recognisable: overall proportions, grille and headlight shapes, roof line, window shape, wheel arches, mirrors, door lines, bumpers. Accurate proportions matter more than tiny details.
+Canvas: viewBox="0 0 400 240". The car fills the width with about 12px margin on each side, and the bottom of the tyres sits at y=232. Transparent background: no ground, no shadow under the car, no podium, no scenery, no text or logos with letters.
+Use only <svg>, <g>, <path>, <rect>, <circle>, <ellipse>, <polygon>, <polyline>, <line>, <defs>, <linearGradient>, <radialGradient>, <stop>. No <image>, <script>, <style>, <text>, <foreignObject>, external references or event attributes.
+Reply with only the SVG code.`}
+function makeArt(c,force){
+ if(ART.has(c.id)||(c.art&&!force)||!apiKey())return;
+ ART.add(c.id);
+ artQ=artQ.then(async()=>{
+  try{
+   const t=await callClaude([{type:'text',text:artPrompt(c)}],{effort:'medium',max:16000});
+   const m=t.match(/<svg[\s\S]*<\/svg>/i);if(!m||m[0].length>150000||/<script|<foreignObject|\son\w+=|href=["']?(?!#)/i.test(m[0]))throw 0;
+   let svg=m[0];if(!/xmlns=/.test(svg))svg=svg.replace(/<svg/i,'<svg xmlns="http://www.w3.org/2000/svg"');
+   c.art=svg;await tx('readwrite',st=>st.put(c));
+  }catch(e){if(force||!c.art)toast(L().artFail)}
+  ART.delete(c.id);
+  document.querySelectorAll(`[data-show="${CSS.escape(c.id)}"]`).forEach(el=>{el.outerHTML=showroom(c)});
+ });
+}
 async function boot(){
  S.prof={bought:[],eq:{},name:'',...ls.get('prof',{})};
  try{S.catches=(await tx('readonly',st=>st.getAll()))||[]}catch{S.catches=[];toast('Storage unavailable')}
  S.mode='local';S.loaded=true;render();
+ S.catches.filter(c=>!c.art).forEach(c=>makeArt(c));
  try{navigator.storage?.persist?.()}catch{}
 }
 
@@ -455,31 +493,36 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 // ---------- scan flow ----------
 const PROMPT=`You are the vision checker for a car-spotting collection game. The attached photo was just taken by the player. Reply with ONLY one JSON object, no other text, like:
-{"vehicle":true,"count":1,"screen":false,"box":[0.1,0.3,0.9,0.8],"make":"Toyota","model":"Corolla","year":"2019","cat":"everyday","rarity":0,"confidence":0.9,"plate":"","plate_box":null,"faces":[],"note":"Silver sedan, side view"}
+{"vehicle":true,"count":1,"screen":false,"full":true,"box":[0.1,0.3,0.9,0.8],"make":"Toyota","model":"Corolla","year":"2019","cat":"everyday","rarity":0,"confidence":0.9,"plate":"","plate_box":null,"faces":[],"note":"Silver sedan, side view","color":"silver","match":""}
 Fields:
 - vehicle: true if a real car, motorcycle, truck or van is the main subject.
 - count: how many distinct vehicles are prominent (each covering more than about 10% of the image). Ignore small background vehicles.
 - screen: true if this is a photo OF a screen, monitor, phone, printed picture, poster, toy or scale model rather than a real vehicle (look for moiré, pixel grid, bezels, screen glare, flat perspective, print texture).
+- full: true only if the WHOLE main vehicle is inside the photo: front and rear ends (or both sides) and all visible wheels in frame, nothing important cut off by the image edges and not mostly hidden behind other objects. A close-up of part of a car (just the front, a wheel, half the car) is false.
 - box: tight bounding box of the main vehicle as fractions of image width and height [left, top, right, bottom].
-- make, model: as specific as you can (e.g. "BMW", "M3 Competition"). year: best single year or a short range like "2018-2021".
+- make, model: as specific as you can (e.g. "BMW", "M3 Competition"). year: your best estimate as a single 4-digit model year, e.g. "2019".
 - cat: one of "suv" (jeeps, SUVs, 4x4), "sport" (sports cars, coupes, supercars), "classic" (built before about 1990), "moto" (motorcycles, scooters), "ev" (fully electric models), "truck" (pickups, vans, trucks), "everyday" (other everyday cars).
 - rarity: how special this vehicle is to spot on the street: 0 common everyday car; 1 uncommon (premium or enthusiast models, well-kept older cars); 2 epic (high-performance sports cars, exotic or rare classics); 3 legendary (supercars, hypercars, very rare classics, limited editions).
 - confidence: 0 to 1, how sure you are of make and model.
 - plate: the number plate characters if clearly readable, else "". plate_box: its bounding box as fractions, or null.
 - faces: bounding boxes (fractions) of any visible human faces, or [].
-- note: a short neutral description: colour, body style and angle.`;
+- note: a short neutral description: colour, body style and angle.
+- color: the paint colour in a few words, e.g. "pearl white", "dark green".
+- match: if this vehicle is the same make, same model and same model year as one line of the GARAGE list below, copy that line exactly; otherwise "". A different model year is not a match.`;
 
 const b64=blob=>new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.readAsDataURL(blob)});
-async function askClaude(blob,signal){
- const body={model:'claude-opus-5-5',max_tokens:4000,output_config:{effort:'low'},fallbacks:'default',
-  messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(blob)}},{type:'text',text:PROMPT}]}]};
+async function callClaude(content,{signal,effort='low',max=4000}={}){
+ const body={model:'claude-opus-5-5',max_tokens:max,output_config:{effort},fallbacks:'default',messages:[{role:'user',content}]};
  let r;
  try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'content-type':'application/json','x-api-key':apiKey(),'anthropic-version':'2026-10-21','anthropic-beta':'server-side-fallback-2026-07-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)})}
  catch(e){throw{code:e?.name==='AbortError'?'cancelled':'gen'}}
  const j=await r.json().catch(()=>({}));
  if(!r.ok){const m=String(j?.error?.message||'');throw{code:r.status===401||r.status===403?'auth':r.status===429?'rate_limited':/credit|billing/i.test(m)?'credit':'gen'}}
  if(j.stop_reason==='refusal')throw{code:'gen'};
- const text=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+ return (j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+}
+async function askClaude(blob,signal,prompt){
+ const text=await callClaude([{type:'image',source:{type:'base64',media_type:'image/jpeg',data:await b64(blob)}},{type:'text',text:prompt}],{signal});
  const m=text.match(/\{[\s\S]*\}/);if(!m)throw{code:'gen'};
  try{return JSON.parse(m[0])}catch{throw{code:'gen'}}
 }
@@ -494,19 +537,19 @@ async function scan(file,posP=Promise.resolve(null)){
  let si=0;const tick=setInterval(()=>{si=Math.min(si+1,2);const c=$('chip');if(c)c.textContent=l.st[si]},1800);
  let p=0;const pt=setInterval(()=>{p=Math.min(94,p+Math.max(.3,(94-p)*.04));const e=$('pct');if(e)e.textContent=Math.round(p)+'%'},150);
  let res,err;
- try{const blob=await draw(img,1280);res=await askClaude(blob,ctl.signal)}catch(e){err=e}
+ try{const blob=await draw(img,1280);const garage=[...new Set(S.catches.map(c=>`${c.make} | ${c.model} | ${c.year}`))].slice(-400).join('\n')||'(empty)';res=await askClaude(blob,ctl.signal,PROMPT+'\n\nGARAGE:\n'+garage)}catch(e){err=e}
  clearInterval(tick);clearInterval(pt);
  if(err?.code==='cancelled'){S.busy=false;return render()}
  if(err)return fail(err.code==='auth'?l.badKey:err.code==='credit'?l.noCredit:l.err[err.code]||l.err.gen);
  // checks
  const r=res&&typeof res==='object'?res:{},box=Array.isArray(r.box)&&r.box.length===4?r.box.map(v=>Math.min(1,Math.max(0,+v||0))):[.1,.25,.9,.8];
  const area=Math.max(0,(box[2]-box[0])*(box[3]-box[1]));
- const make=String(r.make||'').slice(0,40),model=String(r.model||'').slice(0,60),cat=CATS.some(c=>c.id===r.cat)?r.cat:'everyday';
+ const make=String(r.make||'').slice(0,40),model=String(r.model||'').slice(0,60),year=String(r.year||'').replace(/[^0-9]/g,'').slice(0,4),cat=CATS.some(c=>c.id===r.cat)?r.cat:'everyday';
  const rr=Math.min(3,Math.max(0,Math.round(+r.rarity||0))),conf=Math.min(1,Math.max(0,+r.confidence||0));
  const plate=String(r.plate||'').toUpperCase().replace(/[^A-Z0-9א-ת]/g,''),ph=plate.length>=4?await hash(plate):'';
  const pos=await posP;let why=null;
  const near=pos?S.catches.filter(c=>c.pos&&now()-c.ts<36e5&&dist(c.pos,pos)<300&&c.coins>0).length:0;
- if(!r.vehicle)why='none';else if(r.screen)why='screen';else if(area<MIN_AREA&&Math.max(box[2]-box[0],box[3]-box[1])<.65)why=(+r.count>1)?'multi':'far';else if(!make||conf<.35)why='unsure';else if(ph&&S.catches.some(c=>c.plate===ph))why='same';else if(near>=8)why='gps';
+ if(!r.vehicle)why='none';else if(r.screen)why='screen';else if(area<MIN_AREA&&Math.max(box[2]-box[0],box[3]-box[1])<.65)why=(+r.count>1)?'multi':'far';else if(r.full===false)why='cut';else if(!make||conf<.35)why='unsure';else if(String(r.match||'').trim()||S.catches.some(c=>mkey(c)===mkey({make,model,year})))why='dup';else if(ph&&S.catches.some(c=>c.plate===ph))why='same';else if(near>=8)why='gps';
  // lock on to the car
  const lock=$('lock'),beam=$('beam'),chip=$('chip');$('cancel')?.remove();$('pct').textContent='';
  beam.style.transition='opacity .3s';beam.style.opacity=0;
@@ -519,8 +562,8 @@ async function scan(file,posP=Promise.resolve(null)){
  P.sort((a,b)=>a[0]-b[0]);
  st.insertAdjacentHTML('beforeend',P.map(([x,y],i)=>`<span class="pt" style="left:${x*100}%;top:${y*100}%;animation-delay:${150+i*45}ms"></span>`).join('')+`<svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${P.map(([x,y])=>(x*100).toFixed(1)+','+(y*100).toFixed(1)).join(' ')}"/></svg>`);
  await sleep(900);chip.textContent=l.saving;
- const dup=S.catches.some(c=>mkey(c)===mkey({make,model})),gain=dup?0:COIN[rr];
- const c={id:'c'+now().toString(36)+Math.random().toString(36).slice(2,6),make,model,year:String(r.year||'').slice(0,12),cat,r:rr,coins:gain,ts:now(),conf,note:String(r.note||'').slice(0,90),plate:ph,pos};
+ const gain=COIN[rr];
+ const c={id:'c'+now().toString(36)+Math.random().toString(36).slice(2,6),make,model,year,color:String(r.color||'').slice(0,40),cat,r:rr,coins:gain,ts:now(),conf,note:String(r.note||'').slice(0,90),plate:ph,pos};
  const boxes=[r.plate_box,...(Array.isArray(r.faces)?r.faces:[])].filter(Boolean);
  let saved=true;
  try{
@@ -529,11 +572,11 @@ async function scan(file,posP=Promise.resolve(null)){
   await addCatch(c);
  }catch(e){saved=false;toast(e?.message||'Save failed')}
  S.busy=false;S.cool=now()+COOL;ls.set('cool',S.cool);
- const u=photoUrl(c)||img.src;
- sheet(`<img class="photo" src="${esc(u)}" alt=""><p style="margin:14px 0 0"><span class="rar c${rr}">${esc(l.rar[rr])}</span> <span class="muted">· ${esc(dup?l.dupm:l.newc)}</span></p>
+ sheet(`${showroom(c)}<p style="margin:14px 0 0"><span class="rar c${rr}">${esc(l.rar[rr])}</span> <span class="muted">· ${esc(l.newc)}</span></p>
  <div class="big" dir="auto">${esc(make+' '+model)}</div><div class="muted">${esc(c.year)} · ${esc(l.cat[cat])}</div>
- ${dup?`<p class="muted">${esc(l.dupn)}</p>`:`<div class="earn"><span class="ci"></span>+${gain}</div>`}
- <button class="btn" data-close>${esc(l.done)}</button>`,()=>{render();if(gain&&saved)bumpCoins()});
+ <div class="earn"><span class="ci"></span>+${gain}</div>
+ <button class="btn" data-close>${esc(l.done)}</button>`,()=>{render();if(saved)bumpCoins()});
+ if(saved)makeArt(c);
 }
 setInterval(()=>{if(S.tab!=='cam'||S.busy||!S.cool)return;const left=Math.ceil((S.cool-now())/1000);if(left>0){const h=document.querySelector('.hint'),b=$('shutter');if(h&&b){h.textContent=L().wait+' '+left+'s';b.innerHTML=`<b>${left}</b>`;b.disabled=true}}else{S.cool=0;if(!$('sheet'))render()}},1000);
 
