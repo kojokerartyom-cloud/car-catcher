@@ -120,6 +120,8 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
-    @Override protected void onPause() { super.onPause(); CookieManager.getInstance().flush(); }
+    // let the page know it is hidden, so the scan / reveal animation pauses and resumes on return
+    @Override protected void onPause() { super.onPause(); web.onPause(); CookieManager.getInstance().flush(); }
+    @Override protected void onResume() { super.onResume(); web.onResume(); }
     @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
 }

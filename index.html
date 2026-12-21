@@ -205,6 +205,7 @@ h3{font-size:15px;font-weight:700;margin:22px 0 10px;color:var(--soft)}
 .post b{display:block;font-weight:700;line-height:1.25}
 .note{font-size:13px;color:var(--soft);margin-top:18px}
 .toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;padding:10px 16px;border-radius:12px;z-index:30;animation:fadein .3s;max-width:90%;text-align:center}
+body.paused *,body.paused *::before,body.paused *::after{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -338,7 +339,7 @@ async function camOn(){
  const v2=$('vid');if(v2&&v2.srcObject!==stream){v2.srcObject=stream;v2.play().catch(()=>{})}
 }
 function camOff(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)camOff();else if(S.tab==='cam'&&!S.busy)camOn()});
+document.addEventListener('visibilitychange',()=>{document.body.classList.toggle('paused',document.hidden);if(document.hidden)camOff();else if(S.tab==='cam'&&!S.busy)camOn()});
 function grab(){
  const v=$('vid'),vf=$('vf');if(!v||!v.videoWidth)return null;
  const W=vf.clientWidth,H=vf.clientHeight,vw=v.videoWidth,vh=v.videoHeight,k=Math.max(W/vw,H/vh),sw=W/k,sh=H/k,sx=(vw-sw)/2,sy=(vh-sh)/2;
@@ -489,7 +490,9 @@ function draw(img,max,boxes=[]){
  return new Promise(r=>cv.toBlob(r,'image/jpeg',.85));
 }
 async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('revv:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch{return ''}}
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// sleep that only counts time while the app is on screen, so the reveal pauses when you switch away
+const sleep=ms=>new Promise(r=>{let left=ms,t0,t;const run=()=>{t0=now();t=setTimeout(done,left)},done=()=>{document.removeEventListener('visibilitychange',vis);r()},vis=()=>{if(document.hidden){clearTimeout(t);left=Math.max(0,left-(now()-t0))}else run()};document.addEventListener('visibilitychange',vis);if(document.hidden)left=ms;else run()});
+const whenVisible=()=>document.hidden?new Promise(r=>{const f=()=>{if(!document.hidden){document.removeEventListener('visibilitychange',f);r()}};document.addEventListener('visibilitychange',f)}):Promise.resolve();
 
 // ---------- scan flow ----------
 const PROMPT=`You are the vision checker for a car-spotting collection game. The attached photo was just taken by the player. Reply with ONLY one JSON object, no other text, like:
@@ -534,11 +537,12 @@ async function scan(file,posP=Promise.resolve(null)){
  vf.innerHTML=`<div class="stage" id="stage" style="width:${sw}px;height:${sh}px"><img src="${img.src}" alt=""><div class="grid"></div><div class="beam" id="beam"></div><div class="lock" id="lock"><span class="sweep"></span><i></i><i></i><i></i><i></i></div></div><div class="chip" id="chip">${esc(l.st[0])}</div><div class="pct" id="pct"></div><button class="cancel" id="cancel" aria-label="Cancel">${I.x}</button>`;
  $('shutter').disabled=true;
  const ctl=new AbortController();$('cancel').onclick=()=>ctl.abort();
- let si=0;const tick=setInterval(()=>{si=Math.min(si+1,2);const c=$('chip');if(c)c.textContent=l.st[si]},1800);
- let p=0;const pt=setInterval(()=>{p=Math.min(94,p+Math.max(.3,(94-p)*.04));const e=$('pct');if(e)e.textContent=Math.round(p)+'%'},150);
+ let si=0;const tick=setInterval(()=>{if(document.hidden)return;si=Math.min(si+1,2);const c=$('chip');if(c)c.textContent=l.st[si]},1800);
+ let p=0;const pt=setInterval(()=>{if(document.hidden)return;p=Math.min(94,p+Math.max(.3,(94-p)*.04));const e=$('pct');if(e)e.textContent=Math.round(p)+'%'},150);
  let res,err;
  try{const blob=await draw(img,1280);const garage=[...new Set(S.catches.map(c=>`${c.make} | ${c.model} | ${c.year}`))].slice(-400).join('\n')||'(empty)';res=await askClaude(blob,ctl.signal,PROMPT+'\n\nGARAGE:\n'+garage)}catch(e){err=e}
  clearInterval(tick);clearInterval(pt);
+ await whenVisible();
  if(err?.code==='cancelled'){S.busy=false;return render()}
  if(err)return fail(err.code==='auth'?l.badKey:err.code==='credit'?l.noCredit:l.err[err.code]||l.err.gen);
  // checks
