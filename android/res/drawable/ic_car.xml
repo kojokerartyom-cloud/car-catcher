@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- body -->
+    <path android:fillColor="#A67BFF" android:pathData="M25,62 L25,55.5 Q25,51.5 29,50.5 L37,48.5 L45,40.5 Q47,38.5 50,38.5 L63,38.5 Q66,38.5 68,40.5 L76,48.5 L80,49.3 Q83,50 83,54 L83,62 Q83,64 81,64 L27,64 Q25,64 25,62 Z"/>
+    <!-- roof shine -->
+    <path android:fillColor="#C9B0FF" android:pathData="M48,40.2 Q49,39.6 50.5,39.6 L62.5,39.6 Q64.5,39.6 65.8,40.6 L64,40.6 L50,40.6 Z"/>
+    <!-- windows -->
+    <path android:fillColor="#2B1A5C" android:pathData="M46.5,47.5 L50.5,42.5 Q51.3,41.6 52.5,41.6 L55.8,41.6 L55.8,47.5 Z"/>
+    <path android:fillColor="#2B1A5C" android:pathData="M58.6,41.6 L63.2,41.6 Q64.6,41.6 65.6,42.6 L70.5,47.5 L58.6,47.5 Z"/>
+    <!-- lights -->
+    <path android:fillColor="#FFFFFF" android:pathData="M79.5,52.5 L82.4,53 L82.4,55 L79.5,55 Z"/>
+    <path android:fillColor="#FF5C8A" android:pathData="M25.6,53 L28,52.6 L28,55 L25.6,55 Z"/>
+    <!-- wheels -->
+    <path android:fillColor="#000000" android:pathData="M28.5,64 a7.5,7.5 0 1,0 15,0 a7.5,7.5 0 1,0 -15,0 Z"/>
+    <path android:fillColor="#000000" android:pathData="M64.5,64 a7.5,7.5 0 1,0 15,0 a7.5,7.5 0 1,0 -15,0 Z"/>
+    <path android:fillColor="#A67BFF" android:pathData="M31,64 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z"/>
+    <path android:fillColor="#A67BFF" android:pathData="M67,64 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 Z"/>
+    <path android:fillColor="#2B1A5C" android:pathData="M34,64 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 Z"/>
+    <path android:fillColor="#2B1A5C" android:pathData="M70,64 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 Z"/>
+</vector>
