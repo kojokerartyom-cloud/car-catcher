@@ -14,7 +14,7 @@
 <title>Car catcher</title>
 <meta name="claude:search" content="A phone app for spotting and collecting real cars: aim the live camera, take a photo, watch a scanning animation while AI identifies make, model, year and rarity, and the car joins your garage by category. Earn coins, see a leaderboard and buy profile styles. Dark, minimal automotive look in English or Hebrew.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0b0c0f;--s1:#14161b;--s2:#1c1f26;--line:#272b34;--ink:#f2f3f5;--soft:#8b919d;--acc:#ff4f2e;--ok:#35c98a;--bad:#ff4d5e;--r0:#8c93a0;--r1:#4a8dff;--r2:#b07cff;--r3:#e9c46a;--dir:1;--ease:cubic-bezier(.2,.8,.2,1)}
 [dir=rtl]{--dir:-1}
@@ -208,6 +208,102 @@ h3{font-size:15px;font-weight:700;margin:22px 0 10px;color:var(--soft)}
 .post b{display:block;font-weight:700;line-height:1.25}
 .note{font-size:13px;color:var(--soft);margin-top:18px}
 .toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;padding:10px 16px;border-radius:12px;z-index:30;animation:fadein .3s;max-width:90%;text-align:center}
+/* ---------- "Collector" look: cars hang in blister packs on a pegboard. The classic look above is untouched. ---------- */
+.lookbox{margin-top:14px;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:14px}
+.lookbox .lk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.lookbox button{min-height:48px;border-radius:12px;border:1px solid var(--line);font-size:14px;font-weight:700;color:var(--soft)}
+.lookbox button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+[data-look=toy]{--bg:#0f4c5c;--s1:#0b3b48;--s2:#17596b;--line:#3b7888;--ink:#fff;--soft:#c9e0e6;--acc:#d92843;--sun:#ffc52e;--sunink:#2a1c00;--ok:#7be0a8;--bad:#ffa8b2;--r0:#c9e0e6;--r1:#9cc4ff;--r2:#dcbcff;--r3:#ffd35c}
+[data-look=toy] body{font-family:Rubik,system-ui,sans-serif}
+[data-look=toy] button:focus-visible,[data-look=toy] input:focus-visible{outline:3px solid var(--sun)}
+[data-look=toy] main{background:var(--bg) radial-gradient(circle,#0a3541 3px,transparent 3.5px) 0 0/26px 26px}
+[data-look=toy] .lang{display:none}
+[data-look=toy] header{padding-bottom:12px}
+[data-look=toy] header h1{font-size:32px;font-weight:900;letter-spacing:-.6px;line-height:1.1}
+[data-look=toy] .coins{background:var(--sun);border:0;color:var(--sunink);font-weight:800;font-size:16px;padding:8px 14px}
+[data-look=toy] .coins i,[data-look=toy] .buy .ci,[data-look=toy] .earn .ci{background:#fff3c9;border:3px solid #a86f00}
+[data-look=toy] h2{font-weight:900}
+[data-look=toy] h3{color:var(--ink);font-size:20px;font-weight:800;margin:28px 0 12px}
+[data-look=toy] nav{background:#fff;border:0}
+[data-look=toy] nav button{color:#3d545d;font-size:12px}
+[data-look=toy] nav button[aria-current=true]{color:#b81a35}
+[data-look=toy] .pill{background:#fbe4e8}
+[data-look=toy] nav .scan span.fab{border-radius:18px;width:60px;height:60px;box-shadow:0 6px 12px rgba(6,32,40,.35)}
+[data-look=toy] .prog{font-weight:600;font-size:15px;margin:2px 0 18px}
+[data-look=toy] .prog i{display:block;height:12px;border-radius:9px;background:var(--s1);margin-top:8px;overflow:hidden}
+[data-look=toy] .prog i::before{content:"";display:block;height:100%;width:var(--p);min-width:12px;background:var(--sun);border-radius:9px}
+.k-suv{--c:#2c7a45}.k-sport{--c:#c92a3b}.k-everyday{--c:#2367c9}.k-classic{--c:#7446b8}.k-moto{--c:#b8480f}.k-ev{--c:#b3267f}.k-truck{--c:#4b5563}
+[data-look=toy] .tiles{gap:18px 14px}
+.pack{display:flex;flex-direction:column;position:relative;width:100%;background:var(--c);color:#fff;border-radius:14px;padding:32px 10px 12px;text-align:center;box-shadow:0 8px 14px rgba(6,32,40,.35);transform-origin:50% 14px;animation:swing .6s var(--ease) backwards}
+@keyframes swing{from{opacity:0;transform:rotate(-7deg)}55%{opacity:1;transform:rotate(2deg)}}
+.pack::before{content:"";position:absolute;top:10px;left:50%;margin-left:-21px;width:42px;height:13px;border-radius:9px;background:#0a3541}
+.pack .pc{font-size:17px;font-weight:900;line-height:1.15;margin-bottom:8px}
+.pack .pn{font-size:16px;font-weight:800;line-height:1.2;margin-top:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.pack .ps{font-size:13px;font-weight:600;margin-top:auto;padding-top:4px}
+.pack.p1{box-shadow:inset 0 0 0 3px #dfe7ee,0 8px 14px rgba(6,32,40,.35)}
+.pack.p2{box-shadow:inset 0 0 0 4px #ffb8ec,0 8px 14px rgba(6,32,40,.35)}
+.pack.p3{background:linear-gradient(135deg,#f7c948,#ffe9a3 45%,#e0a527);color:var(--sunink)}
+[data-look=toy] .show{border-radius:16px 16px 10px 10px;border:2px solid #fff;background:linear-gradient(125deg,#fff 0 18%,#e6f1f4 18% 27%,#fff 27%);color:#17323b;display:grid;place-items:center}
+[data-look=toy] .show img.car{position:static;width:90%;max-height:92%;object-fit:contain}
+[data-look=toy] .show img.shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.show .wait{position:absolute;left:0;right:0;bottom:0;padding:6px;background:#fff;color:#17323b;font-size:12px;font-weight:700;text-align:center}
+.show .noart{display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:600;color:#3d545d;padding:6px}
+.show .noart svg{width:72px;height:auto;--s2:#fff}
+.peg{display:grid;place-content:center;justify-items:center;gap:8px;min-height:236px;width:100%;border:3px dashed #7fb0bd;border-radius:14px;background:var(--bg);color:var(--soft);padding:14px;text-align:center;font-size:14px;font-weight:600}
+.peg svg{width:84px;height:auto;color:#7fb0bd;--s2:var(--bg)}
+.peg b{color:var(--ink);font-size:16px;font-weight:800;line-height:1.2}
+[data-look=toy] .cat{border:0}
+[data-look=toy] .cat .ic{background:var(--c);color:#fff;--s2:var(--c)}
+[data-look=toy] .bar{background:#07303b;height:8px}
+[data-look=toy] .bar i{background:var(--sun)}
+[data-look=toy] .cam .vf{border:6px solid #fff;border-radius:20px;background:#07303b}
+[data-look=toy] .chip{white-space:normal;text-align:center;width:max-content;max-width:calc(100% - 96px);background:#0b3b48;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;font-size:14px;line-height:1.3}
+[data-look=toy] .hint{font-weight:600;color:#fff;text-shadow:0 1px 4px #000}
+[data-look=toy] .hint .btn{text-shadow:none}
+[data-look=toy] .shutter{border-color:#fff}
+[data-look=toy] .btn{border-radius:16px;font-weight:800}
+[data-look=toy] .seg{border:0}
+[data-look=toy] .seg button{min-height:44px;font-weight:700}
+[data-look=toy] .seg .knob{background:var(--sun)}
+[data-look=toy] .seg button[aria-pressed=true]{color:var(--sunink)}
+[data-look=toy] .catsel button{min-height:44px;background:var(--s1)}
+[data-look=toy] .catsel button[aria-pressed=true]{background:#fff;color:#123d49}
+[data-look=toy] .rows{display:grid;gap:8px}
+[data-look=toy] .rows li,[data-look=toy] .rows li.me{background:var(--s1);border:0;border-radius:14px;padding:11px 14px;font-weight:600}
+[data-look=toy] .rows .n{width:30px;height:30px;line-height:30px;border-radius:9px;font-weight:800}
+[data-look=toy] .rows .top .n{background:var(--sun);color:var(--sunink)}
+[data-look=toy] .rows li.me{background:#fff;color:#123d49}
+[data-look=toy] .rows li.me .n:not(.top .n){color:#123d49}
+[data-look=toy] .items{gap:18px 14px}
+[data-look=toy] .item{background:#fff;color:#123d49;border:0;border-radius:14px;padding:32px 10px 10px;position:relative;box-shadow:0 8px 14px rgba(6,32,40,.35)}
+[data-look=toy] .item::before{content:"";position:absolute;top:10px;left:50%;margin-left:-21px;width:42px;height:13px;border-radius:9px;background:#0a3541}
+[data-look=toy] .item .sw{color:#fff}
+[data-look=toy] .item b{font-size:16px;font-weight:800}
+[data-look=toy] .buy{min-height:46px;border-radius:12px;font-weight:800;font-size:15px;background:#123d49;color:#fff}
+[data-look=toy] .buy.go{background:var(--sun);color:var(--sunink)}
+[data-look=toy] .buy.on{background:#fff;border:2px solid #1c7a46;color:#1c7a46}
+[data-look=toy] .buy:disabled{opacity:1;background:#e3eaec;color:#4c6169}
+[data-look=toy] .hero{border:6px solid #fff;border-radius:20px}
+[data-look=toy] .name{font-weight:900}
+[data-look=toy] .stats div{border:0}
+[data-look=toy] .stats b{font-weight:900}
+[data-look=toy] .fx-glow{box-shadow:0 0 0 4px var(--sun)}
+[data-look=toy] .field{background:#fff;color:#123d49;border:0}
+[data-look=toy] .field::placeholder{color:#56707a}
+[data-look=toy] .note{color:var(--ink);background:var(--s1);border-radius:14px;padding:12px 14px}
+[data-look=toy] .sheet{background:var(--bg);border:0}
+[data-look=toy] .big{font-weight:900}
+[data-look=toy] .toast{background:var(--sun);color:var(--sunink)}
+.sheet.win{top:0;max-height:none;border-radius:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:calc(26px + env(safe-area-inset-top,0px));background:var(--bg) radial-gradient(circle,#0a3541 3px,transparent 3.5px) 0 0/26px 26px}
+.win .grab{display:none}
+.win .big{font-size:40px;line-height:1.05;letter-spacing:-.8px;margin:0;text-wrap:balance}
+.win .say{font-weight:600;font-size:16px;margin:8px 0 22px}
+.win .pack{width:min(280px,76vw);padding:44px 16px 18px;animation:hang .8s .1s var(--ease) both}
+@keyframes hang{from{opacity:0;transform:translateY(-60px) rotate(-14deg)}50%{opacity:1;transform:rotate(4deg)}to{transform:rotate(-3deg)}}
+.win .pack::before{top:15px}
+.win .pc{font-size:26px}.win .pn{font-size:24px}.win .ps{font-size:16px}
+.win .earn{font-size:28px;font-weight:900;color:var(--sun);background:var(--bg);padding:4px 14px;border-radius:12px;margin:26px 0 0}
+.win .btn{margin-top:auto;flex:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -259,7 +355,7 @@ en:{scan:'Scan',garage:'Garage',ranks:'Ranks',shop:'Shop',profile:'Profile',
  use:'Use',inuse:'In use',
  recent:'Recent catches',rank:'Rank',driver:'Driver',
  about:'Test version. Catches and photos are saved on this phone only. Plates and faces are pixelated before a photo is saved, and only a code made from the plate is kept, never the plate itself.',
- local:'Saved on this phone only.',rend:'Preparing showroom…',noArt:'No illustration yet',showT:'Showroom',redraw:'Redraw illustration',drawNow:'Draw illustration',artFail:'Couldn’t draw this car. Try again from its card.',key:'Claude API key',keyB:'Car recognition uses your own Anthropic API key. It stays on this phone and is only sent to Anthropic.',keySave:'Save key',keyOk:'Key saved',keyNeed:'Add your API key in Profile to start scanning.',keyGo:'Add API key',camOff:'Camera access is off. Allow the camera for this site in your browser settings, then try again.',camTry:'Turn on camera',badKey:'The API key was rejected. Check it in Profile.',noCredit:'Your Anthropic account is out of credit.',loading:'Loading your garage…',ago:m=>m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'},
+ local:'Saved on this phone only.',rend:'Preparing showroom…',noArt:'No illustration yet',look:'App design',lookToy:'Collector',lookOld:'Classic',ofM:(a,b)=>a+' of '+b+' models collected',peg:'Open peg',pegs:{suv:'Catch an SUV',sport:'Catch a sports car',everyday:'Catch an everyday car',classic:'Catch a classic',moto:'Catch a motorcycle',ev:'Catch an electric car',truck:'Catch a truck or van'},win:['New car caught!','Rare catch!','Epic catch!','Legendary catch!'],winB:'A new model for your collection',hang:'Hang it in the garage',showT:'Showroom',redraw:'Redraw illustration',drawNow:'Draw illustration',artFail:'Couldn’t draw this car. Try again from its card.',key:'Claude API key',keyB:'Car recognition uses your own Anthropic API key. It stays on this phone and is only sent to Anthropic.',keySave:'Save key',keyOk:'Key saved',keyNeed:'Add your API key in Profile to start scanning.',keyGo:'Add API key',camOff:'Camera access is off. Allow the camera for this site in your browser settings, then try again.',camTry:'Turn on camera',badKey:'The API key was rejected. Check it in Profile.',noCredit:'Your Anthropic account is out of credit.',loading:'Loading your garage…',ago:m=>m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'},
 he:{scan:'סריקה',garage:'מוסך',ranks:'טבלה',shop:'חנות',profile:'פרופיל',
  idle:'רכב אחד שלם, שממלא את רוב הפריים',tap:'כוון לרכב אחד ולחץ על הכפתור',wait:'תפיסה הבאה בעוד',
  st:['מנתח את הפריים','בודק שזה רכב אמיתי','מזהה יצרן ודגם','ננעל על הרכב'],
@@ -279,13 +375,14 @@ he:{scan:'סריקה',garage:'מוסך',ranks:'טבלה',shop:'חנות',profile
  use:'הפעל',inuse:'פעיל',
  recent:'תפיסות אחרונות',rank:'מקום',driver:'נהג',
  about:'גרסת ניסיון. התפיסות והתמונות נשמרות רק בטלפון הזה. לוחיות ופרצופים מטושטשים לפני שהתמונה נשמרת, ונשמר רק קוד שנוצר מהלוחית, אף פעם לא הלוחית עצמה.',
- local:'נשמר רק בטלפון הזה.',rend:'מכין את האולם…',noArt:'עדיין אין איור',showT:'אולם תצוגה',redraw:'צייר מחדש',drawNow:'צייר איור',artFail:'לא הצלחתי לצייר את הרכב. נסה שוב מהכרטיס שלו.',key:'מפתח Claude API',keyB:'זיהוי הרכבים משתמש במפתח ה-API שלך מ-Anthropic. הוא נשאר בטלפון הזה ונשלח רק ל-Anthropic.',keySave:'שמור מפתח',keyOk:'המפתח נשמר',keyNeed:'הוסף את מפתח ה-API בפרופיל כדי להתחיל לסרוק.',keyGo:'הוסף מפתח API',camOff:'הגישה למצלמה כבויה. אשר מצלמה לאתר הזה בהגדרות הדפדפן ונסה שוב.',camTry:'הפעל מצלמה',badKey:'מפתח ה-API נדחה. בדוק אותו בפרופיל.',noCredit:'נגמר הקרדיט בחשבון Anthropic שלך.',loading:'טוען את המוסך…',ago:m=>m<1?'עכשיו':m<60?`לפני ${m} דק׳`:m<1440?`לפני ${Math.round(m/60)} שע׳`:`לפני ${Math.round(m/1440)} ימים`}};
+ local:'נשמר רק בטלפון הזה.',rend:'מכין את האולם…',noArt:'עדיין אין איור',look:'עיצוב האפליקציה',lookToy:'אספנות (אנגלית)',lookOld:'קלאסי',showT:'אולם תצוגה',redraw:'צייר מחדש',drawNow:'צייר איור',artFail:'לא הצלחתי לצייר את הרכב. נסה שוב מהכרטיס שלו.',key:'מפתח Claude API',keyB:'זיהוי הרכבים משתמש במפתח ה-API שלך מ-Anthropic. הוא נשאר בטלפון הזה ונשלח רק ל-Anthropic.',keySave:'שמור מפתח',keyOk:'המפתח נשמר',keyNeed:'הוסף את מפתח ה-API בפרופיל כדי להתחיל לסרוק.',keyGo:'הוסף מפתח API',camOff:'הגישה למצלמה כבויה. אשר מצלמה לאתר הזה בהגדרות הדפדפן ונסה שוב.',camTry:'הפעל מצלמה',badKey:'מפתח ה-API נדחה. בדוק אותו בפרופיל.',noCredit:'נגמר הקרדיט בחשבון Anthropic שלך.',loading:'טוען את המוסך…',ago:m=>m<1?'עכשיו':m<60?`לפני ${m} דק׳`:m<1440?`לפני ${Math.round(m/60)} שע׳`:`לפני ${Math.round(m/1440)} ימים`}};
 
 // ---------- state ----------
 const ls={get(k,d){try{const v=localStorage.getItem('revv.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('revv.'+k,JSON.stringify(v))}catch{}}};
-const S={tab:'cam',lang:ls.get('lang','en'),openCat:null,lb:'global',lbCat:'suv',cool:ls.get('cool',0),busy:false,loaded:false,
+const S={look:ls.get('look','toy'),tab:'cam',lang:ls.get('lang','en'),openCat:null,lb:'global',lbCat:'suv',cool:ls.get('cool',0),busy:false,loaded:false,
  catches:[],prof:{bought:[],eq:{},name:''},mode:'none'};
-const L=()=>T[S.lang];
+const toy=()=>S.look==='toy';
+const L=()=>T[toy()?'en':S.lang]; // the Collector look is English only
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const now=()=>Date.now();
@@ -335,7 +432,7 @@ function vCam(){
  </section>`;
 }
 async function camOn(){
- const v=$('vid');if(!v)return;
+ const v=$('vid');if(!v||camErr)return; // after a refusal, wait for the "Turn on camera" button
  if(!stream){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false});camErr=false}catch(e){camErr=true;if(S.tab==='cam')render();return}}
  if(S.tab!=='cam'){camOff();return}
  const v2=$('vid');if(v2&&v2.srcObject!==stream){v2.srcObject=stream;v2.play().catch(()=>{})}
@@ -351,16 +448,28 @@ function grab(){
 }
 const where=()=>new Promise(ok=>{if(!navigator.geolocation)return ok(null);navigator.geolocation.getCurrentPosition(p=>ok([p.coords.latitude,p.coords.longitude]),()=>ok(null),{timeout:6000,maximumAge:60000,enableHighAccuracy:false})});
 function dist(a,b){const R=6371e3,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t,x=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
-function catRow(c){const l=L(),n=catModels(c.id);return `<button class="cat" data-cat="${c.id}"><span class="ic">${CI[c.id]}</span><span><b>${esc(l.cat[c.id])}</b><div class="bar"><i style="width:${Math.min(100,n/c.goal*100)}%"></i></div></span><span class="n">${n}/${c.goal}</span></button>`}
+function catRow(c){const l=L(),n=catModels(c.id);return `<button class="cat k-${c.id}" data-cat="${c.id}"><span class="ic">${CI[c.id]}</span><span><b>${esc(l.cat[c.id])}</b><div class="bar"><i style="width:${Math.min(100,n/c.goal*100)}%"></i></div></span><span class="n">${n}/${c.goal}</span></button>`}
 const STAGE=`<svg class="st" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="ck" width="56" height="56" patternUnits="userSpaceOnUse"><rect width="56" height="56" fill="#ececee"/><rect width="28" height="28" fill="#1a1a1a"/><rect x="28" y="28" width="28" height="28" fill="#1a1a1a"/></pattern><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset="1" stop-color="#f4f5f7" stop-opacity="0"/></linearGradient><clipPath id="fc"><rect y="196" width="400" height="104"/></clipPath></defs><rect width="400" height="300" fill="#f4f5f7"/><g fill="#1a1a1a" opacity=".9"><rect x="0" y="40" width="400" height="5"/><rect x="0" y="52" width="400" height="2"/></g><g fill="#1a1a1a"><rect x="14" y="60" width="18" height="136"/><rect x="48" y="60" width="12" height="136"/><rect x="74" y="60" width="7" height="136"/><rect x="94" y="60" width="3" height="136"/><rect x="368" y="60" width="18" height="136"/><rect x="340" y="60" width="12" height="136"/><rect x="319" y="60" width="7" height="136"/><rect x="303" y="60" width="3" height="136"/></g><path d="M0 0H400V34H0Z" fill="#1a1a1a"/><g stroke="#f4f5f7" stroke-width="1" opacity=".35"><path d="M0 12H400M0 24H400M50 0V34M100 0V34M150 0V34M200 0V34M250 0V34M300 0V34M350 0V34"/></g><rect y="194" width="400" height="3" fill="#1a1a1a"/><g clip-path="url(#fc)"><g transform="translate(200 196) scale(1 .34) rotate(45)"><rect x="-500" y="-500" width="1000" height="1000" fill="url(#ck)"/></g><rect y="196" width="400" height="40" fill="url(#fl)"/></g><ellipse cx="200" cy="278" rx="120" ry="24" fill="#ff4f2e"/><rect x="80" y="252" width="240" height="26" fill="#ff4f2e"/><ellipse cx="200" cy="252" rx="120" ry="22" fill="#d63a1d"/><ellipse cx="200" cy="246" rx="160" ry="30" fill="#1a1a1a"/><ellipse cx="200" cy="242" rx="160" ry="30" fill="#fff" stroke="#1a1a1a" stroke-width="2.5"/><ellipse cx="200" cy="242" rx="122" ry="21" fill="none" stroke="#1a1a1a" stroke-width="1.2" opacity=".5"/><ellipse cx="200" cy="242" rx="82" ry="14" fill="none" stroke="#1a1a1a" stroke-width="1" opacity=".3"/></svg>`;
 const artSrc=c=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(c.art);
-const showroom=c=>`<div class="show" data-show="${esc(c.id)}">${STAGE}${c.art?`<img class="car" src="${esc(artSrc(c))}" alt="${esc(c.make+' '+c.model)}">`:`<span class="rend${ART.has(c.id)?'':' off'}"><i></i>${esc(ART.has(c.id)?L().rend:L().noArt)}</span>`}</div>`;
-function tile(c,i){const l=L();return `<button class="tile" data-car="${esc(c.id)}" style="animation-delay:${i*40}ms">${showroom(c)}<span class="meta"><span class="brand" dir="auto">${esc(c.make)}</span><b dir="auto">${esc(c.model)}</b><span class="sub">${esc(c.year)} · ${esc(l.cat[c.cat]||'')}</span><span class="rar c${c.r}">${esc(l.rar[c.r])}</span></span></button>`}
+const blister=(c,plain)=>{const l=L(),u=!plain&&!c.art?photoUrl(c):'',busy=ART.has(c.id);
+ return `<div class="show" data-show="${esc(c.id)}"${plain?' data-plain':''}>${c.art?`<img class="car" src="${esc(artSrc(c))}" alt="${esc(c.make+' '+c.model)}">`:u?`<img class="shot" src="${esc(u)}" alt="${esc(c.make+' '+c.model)}">`:`<span class="noart">${CI[c.cat]||CI.everyday}${busy?'':esc(l.noArt)}</span>`}${busy&&!c.art?`<span class="wait">${esc(l.rend)}</span>`:''}</div>`};
+const packIn=c=>{const l=L();return `<span class="pc">${esc(l.cat[c.cat]||'')}</span>${blister(c)}<span class="pn">${esc(c.make+' '+c.model)}</span><span class="ps">${esc(c.year)} · ${esc(l.rar[c.r])}</span>`};
+const pack=(c,i)=>`<button class="pack k-${esc(c.cat)} p${+c.r}" data-car="${esc(c.id)}" style="animation-delay:${i*50}ms">${packIn(c)}</button>`;
+const peg=id=>`<button class="peg" data-tab="cam">${CI[id]}<span>${esc(L().peg)}</span><b>${esc(L().pegs[id])}</b></button>`;
+const showroom=(c,plain)=>toy()?blister(c,plain):`<div class="show" data-show="${esc(c.id)}">${STAGE}${c.art?`<img class="car" src="${esc(artSrc(c))}" alt="${esc(c.make+' '+c.model)}">`:`<span class="rend${ART.has(c.id)?'':' off'}"><i></i>${esc(ART.has(c.id)?L().rend:L().noArt)}</span>`}</div>`;
+function tile(c,i){if(toy())return pack(c,i);const l=L();return `<button class="tile" data-car="${esc(c.id)}" style="animation-delay:${i*40}ms">${showroom(c)}<span class="meta"><span class="brand" dir="auto">${esc(c.make)}</span><b dir="auto">${esc(c.model)}</b><span class="sub">${esc(c.year)} · ${esc(l.cat[c.cat]||'')}</span><span class="rar c${c.r}">${esc(l.rar[c.r])}</span></span></button>`}
 function vGarage(){
  const l=L();
  if(S.openCat){const list=S.catches.filter(c=>c.cat===S.openCat).sort((a,b)=>b.ts-a.ts),g=CATS.find(c=>c.id===S.openCat);
   return `<section class="scr ${cls()}" id="scr"><button class="back" id="back">${I.chev}${esc(l.all)}</button><h2>${esc(l.cat[S.openCat])}</h2><p class="muted" style="margin:0 0 14px">${catModels(S.openCat)}/${g.goal} ${esc(l.models)}</p>
-  ${list.length?`<div class="tiles">${list.map(tile).join('')}</div>`:`<div class="empty"><span class="muted">${esc(l.emptyC)}</span></div>`}</section>`}
+  ${toy()?`<div class="tiles">${list.map(tile).join('')}${peg(S.openCat)}</div>`:list.length?`<div class="tiles">${list.map(tile).join('')}</div>`:`<div class="empty"><span class="muted">${esc(l.emptyC)}</span></div>`}</section>`}
+ if(toy()){
+  const list=S.catches.slice().sort((a,b)=>b.ts-a.ts).slice(0,6),goal=CATS.reduce((a,c)=>a+c.goal,0),n=models();
+  const open=CATS.filter(c=>!catModels(c.id)).slice(0,list.length?2-list.length%2:4);
+  return `<section class="scr ${cls()}" id="scr"><div class="prog">${esc(l.ofM(n,goal))}<i style="--p:${Math.min(100,n/goal*100)}%"></i></div>
+  ${S.loaded?`<div class="tiles">${list.map(tile).join('')}${open.map(c=>peg(c.id)).join('')}</div>`:`<p class="muted">${esc(l.loading)}</p>`}
+  <h3>${esc(l.cats)}</h3><div class="cats">${CATS.map(catRow).join('')}</div>${S.mode==='local'?`<p class="note">${esc(l.local)}</p>`:''}</section>`;
+ }
  const recent=S.catches.slice().sort((a,b)=>b.ts-a.ts).slice(0,4);
  return `<section class="scr ${cls()}" id="scr">
  <div class="stats" style="margin-top:4px"><div><b>${models()}</b><span>${esc(l.models)}</span></div><div><b>${S.catches.length}</b><span>${esc(l.catches)}</span></div><div><b>${coins()}</b><span>${esc(l.coins)}</span></div></div>
@@ -402,6 +511,7 @@ function vProfile(){
  <div class="hero ${fx?fx.id:''}" style="background:${bg?bg.v:'linear-gradient(150deg,#1c1f26,#0b0c0f)'}"><div class="ava" style="border-color:${fr?fr.v:'#3a3f4a'}">${esc(first(nm||l.driver).toUpperCase())}</div>
   <input class="name" id="pname" value="${esc(nm)}" placeholder="${esc(l.driver)}" maxlength="24" aria-label="Name">${bd?`<span class="badge">${esc(l.items[bd.id])}</span>`:''}</div>
  <div class="stats"><div><b>${models()}</b><span>${esc(l.models)}</span></div><div><b>${coins()}</b><span>${esc(l.coins)}</span></div><div><b>#${rank}</b><span>${esc(l.rank)}</span></div></div>
+ <div class="lookbox"><b>${esc(l.look)}</b><div class="lk" role="group" aria-label="${esc(l.look)}"><button data-look-set="toy" aria-pressed="${toy()}">${esc(l.lookToy)}</button><button data-look-set="classic" aria-pressed="${!toy()}">${esc(l.lookOld)}</button></div></div>
  <h3>${esc(l.recent)}</h3>${feed.length?`<div class="tiles">${feed.map(tile).join('')}</div>`:`<div class="empty"><span class="muted">${esc(l.emptyB)}</span></div>`}
  <div class="set card" style="background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:14px"><b>${esc(l.key)}</b><p class="muted" style="margin:4px 0 0">${esc(l.keyB)}</p><input class="field" id="apikey" type="password" autocomplete="off" placeholder="sk-ant-..." value="${apiKey()?'••••••••••••':''}" aria-label="${esc(l.key)}"><button class="btn ghost" id="keysave">${esc(l.keySave)}</button></div>
  <p class="note">${esc(l.about)}</p></section>`;
@@ -410,7 +520,8 @@ const V={cam:vCam,garage:vGarage,ranks:vRanks,shop:vShop,profile:vProfile};
 
 // ---------- render ----------
 function chrome(){
- const l=L(),he=S.lang==='he',nav=$('nav');
+ const l=L(),he=S.lang==='he'&&!toy(),nav=$('nav');
+ document.documentElement.dataset.look=S.look;document.querySelector('meta[name=theme-color]').content=toy()?'#0f4c5c':'#0b0c0f';
  document.documentElement.lang=he?'he':'en';document.documentElement.dir=he?'rtl':'ltr';
  $('l-en').setAttribute('aria-pressed',!he);$('l-he').setAttribute('aria-pressed',he);
  $('ttl').textContent=l[NAV.find(n=>n[0]===S.tab)[1]];
@@ -450,7 +561,7 @@ function detail(id){
  const l=L(),c=S.catches.find(x=>x.id===id);if(!c)return;const u=photoUrl(c);
  const s=sheet(`${u?`<img class="photo" src="${esc(u)}" alt="">`:''}<div class="big" dir="auto">${esc(c.make+' '+c.model)}</div><div class="muted">${esc(c.year)} · ${esc(l.cat[c.cat]||'')}</div>
  <p style="margin:10px 0 0"><span class="rar c${c.r}">${esc(l.rar[c.r])}</span> <span class="muted">· +${c.coins||0} · ${esc(l.ago(Math.round((now()-c.ts)/6e4)))} · ${esc(l.conf)} ${Math.round((c.conf||0)*100)}%</span></p>
- <p class="ph2">${esc(l.showT)}</p>${showroom(c)}
+ <p class="ph2">${esc(l.showT)}</p>${showroom(c,true)}
  <div class="drawbox" data-draw="${esc(c.id)}">${drawBtn(c)}</div>
  <button class="btn ghost" data-close>${esc(l.done)}</button><button class="btn danger" id="sdel">${esc(l.del)}</button>`);
  s.querySelector('.drawbox').onclick=e=>{if(e.target.closest('#redraw')){makeArt(c,true);s.focus({preventScroll:true})}else if(e.target.closest('#drawkey')){closeSheet(true);goKey()}};
@@ -470,7 +581,7 @@ Canvas: viewBox="0 0 400 240". The car fills the width with about 12px margin on
 Use only <svg>, <g>, <path>, <rect>, <circle>, <ellipse>, <polygon>, <polyline>, <line>, <defs>, <linearGradient>, <radialGradient>, <stop>. No <image>, <script>, <style>, <text>, <foreignObject>, external references or event attributes.
 Reply with only the SVG code.`}
 function showArt(c){const q=CSS.escape(c.id);
- document.querySelectorAll(`[data-show="${q}"]`).forEach(el=>{el.outerHTML=showroom(c)});
+ document.querySelectorAll(`[data-show="${q}"]`).forEach(el=>{el.outerHTML=showroom(c,el.hasAttribute('data-plain'))});
  document.querySelectorAll(`[data-draw="${q}"]`).forEach(el=>{el.innerHTML=drawBtn(c)});
 }
 function makeArt(c,force){
@@ -590,7 +701,10 @@ async function scan(file,posP=Promise.resolve(null)){
   await addCatch(c);
  }catch(e){saved=false;toast(e?.message||'Save failed')}
  S.busy=false;S.cool=now()+COOL;ls.set('cool',S.cool);
- sheet(`${showroom(c)}<p style="margin:14px 0 0"><span class="rar c${rr}">${esc(l.rar[rr])}</span> <span class="muted">· ${esc(l.newc)}</span></p>
+ if(toy()){
+  const w=sheet(`<div class="big">${esc(l.win[rr])}</div><p class="say">${esc(l.winB)}</p><div class="pack k-${cat} p${rr}">${packIn(c)}</div><div class="earn"><span class="ci"></span>+${gain}</div><button class="btn" data-close>${esc(l.hang)}</button>`,()=>{go('garage');if(saved)bumpCoins()});
+  w.classList.add('win');
+ }else sheet(`${showroom(c)}<p style="margin:14px 0 0"><span class="rar c${rr}">${esc(l.rar[rr])}</span> <span class="muted">· ${esc(l.newc)}</span></p>
  <div class="big" dir="auto">${esc(make+' '+model)}</div><div class="muted">${esc(c.year)} · ${esc(l.cat[cat])}</div>
  <div class="earn"><span class="ci"></span>+${gain}</div>
  <button class="btn" data-close>${esc(l.done)}</button>`,()=>{render();if(saved)bumpCoins()});
@@ -602,6 +716,7 @@ setInterval(()=>{if(S.tab!=='cam'||S.busy||!S.cool)return;const left=Math.ceil((
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.id==='l-en'||b.id==='l-he'){S.lang=b.id==='l-he'?'he':'en';ls.set('lang',S.lang);render();return}
+ if(b.dataset.lookSet){S.look=b.dataset.lookSet;ls.set('look',S.look);render();document.querySelector(`[data-look-set=${S.look}]`)?.focus({preventScroll:true});return}
  if(b.dataset.tab)return go(b.dataset.tab);
  if(b.id==='shutter'){if(S.busy)return;const posP=where();Promise.resolve(grab()).then(bl=>{if(bl)scan(bl,posP)});return}
  if(b.id==='camtry'){camErr=false;render();return}
