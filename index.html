@@ -114,6 +114,7 @@ h3{font-size:15px;font-weight:700;margin:22px 0 10px;color:var(--soft)}
 .sheetbg{position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:20;animation:fadein .25s}
 @keyframes fadein{from{opacity:0}}
 .sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;background:var(--s1);border-top:1px solid var(--line);border-radius:26px 26px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom,0px));max-height:88%;overflow-y:auto;animation:up .42s var(--ease)}
+.sheet:focus{outline:none}
 .sheet.out{animation:down .28s ease-in forwards}
 @keyframes up{from{transform:translateY(100%)}}
 @keyframes down{to{transform:translateY(100%)}}
@@ -149,13 +150,14 @@ h3{font-size:15px;font-weight:700;margin:22px 0 10px;color:var(--soft)}
 .tile b{display:block;max-width:100%;font-size:14px;font-weight:500;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile .sub{font-size:12px;color:#6b7078}
 .tile .rar{font-size:12px;margin-top:2px}
-.tile .c0{color:#6b7078}.tile .c3{color:#b8901f}
+.tile .c0{color:#636871}.tile .c1{color:#1f5fd6}.tile .c2{color:#7a3fd1}.tile .c3{color:#856000}
 .show{position:relative;aspect-ratio:4/3;overflow:hidden;background:#f4f5f7;width:100%}
 .show svg.st{position:absolute;inset:0;width:100%;height:100%}
 .show img.car{position:absolute;left:9%;width:82%;bottom:19%;animation:arrive .7s var(--ease)}
 @keyframes arrive{from{opacity:0;transform:translateY(-14px) scale(.96)}}
 .show .rend{position:absolute;left:0;right:0;bottom:42%;text-align:center;font-size:12px;font-weight:600;color:#111}
 .show .rend i{display:block;width:46%;height:38px;margin:0 auto 8px;border-radius:40% 45% 18% 18%;background:linear-gradient(90deg,#d9dce1 25%,#eceef1 50%,#d9dce1 75%) 0 0/200% 100%;animation:shim 1.2s linear infinite}
+.show .rend.off i{animation:none;background:#d9dce1}
 @keyframes shim{to{background-position:-200% 0}}
 .sheet .show{border-radius:16px}
 .ph2{font-size:13px;color:var(--soft);margin:16px 0 6px}
@@ -191,10 +193,11 @@ h3{font-size:15px;font-weight:700;margin:22px 0 10px;color:var(--soft)}
 .buy:disabled{opacity:.4;cursor:default}
 /* profile */
 .hero{position:relative;overflow:hidden;border-radius:22px;padding:20px;min-height:180px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid var(--line)}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(11,12,15,.72) 55%,transparent);pointer-events:none}
 .hero > *{position:relative;z-index:1}
 .ava{width:68px;height:68px;border-radius:50%;background:#0b0c0f;display:grid;place-items:center;font-size:28px;font-weight:800;border:3px solid #fff;margin-bottom:10px}
 .name{background:transparent;border:0;font-size:24px;font-weight:800;padding:0;width:100%;text-shadow:0 1px 8px rgba(0,0,0,.5)}
-.name::placeholder{color:rgba(242,243,245,.6)}
+.name::placeholder{color:rgba(242,243,245,.85)}
 .badge{display:inline-flex;align-self:flex-start;margin-top:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25)}
 .fx-shine::after{content:"";position:absolute;top:0;bottom:0;width:35%;left:-40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);animation:shine 3.2s ease-in-out infinite;z-index:0}
 @keyframes shine{60%,100%{left:110%}}
@@ -256,7 +259,7 @@ en:{scan:'Scan',garage:'Garage',ranks:'Ranks',shop:'Shop',profile:'Profile',
  use:'Use',inuse:'In use',
  recent:'Recent catches',rank:'Rank',driver:'Driver',
  about:'Test version. Catches and photos are saved on this phone only. Plates and faces are pixelated before a photo is saved, and only a code made from the plate is kept, never the plate itself.',
- local:'Saved on this phone only.',rend:'Preparing showroom…',showT:'Showroom',redraw:'Redraw illustration',drawNow:'Draw illustration',artFail:'Couldn’t draw this car. Try again from its card.',key:'Claude API key',keyB:'Car recognition uses your own Anthropic API key. It stays on this phone and is only sent to Anthropic.',keySave:'Save key',keyOk:'Key saved',keyNeed:'Add your API key in Profile to start scanning.',keyGo:'Add API key',camOff:'Camera access is off. Allow the camera for this site in your browser settings, then try again.',camTry:'Turn on camera',badKey:'The API key was rejected. Check it in Profile.',noCredit:'Your Anthropic account is out of credit.',loading:'Loading your garage…',ago:m=>m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'},
+ local:'Saved on this phone only.',rend:'Preparing showroom…',noArt:'No illustration yet',showT:'Showroom',redraw:'Redraw illustration',drawNow:'Draw illustration',artFail:'Couldn’t draw this car. Try again from its card.',key:'Claude API key',keyB:'Car recognition uses your own Anthropic API key. It stays on this phone and is only sent to Anthropic.',keySave:'Save key',keyOk:'Key saved',keyNeed:'Add your API key in Profile to start scanning.',keyGo:'Add API key',camOff:'Camera access is off. Allow the camera for this site in your browser settings, then try again.',camTry:'Turn on camera',badKey:'The API key was rejected. Check it in Profile.',noCredit:'Your Anthropic account is out of credit.',loading:'Loading your garage…',ago:m=>m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'},
 he:{scan:'סריקה',garage:'מוסך',ranks:'טבלה',shop:'חנות',profile:'פרופיל',
  idle:'רכב אחד שלם, שממלא את רוב הפריים',tap:'כוון לרכב אחד ולחץ על הכפתור',wait:'תפיסה הבאה בעוד',
  st:['מנתח את הפריים','בודק שזה רכב אמיתי','מזהה יצרן ודגם','ננעל על הרכב'],
@@ -276,7 +279,7 @@ he:{scan:'סריקה',garage:'מוסך',ranks:'טבלה',shop:'חנות',profile
  use:'הפעל',inuse:'פעיל',
  recent:'תפיסות אחרונות',rank:'מקום',driver:'נהג',
  about:'גרסת ניסיון. התפיסות והתמונות נשמרות רק בטלפון הזה. לוחיות ופרצופים מטושטשים לפני שהתמונה נשמרת, ונשמר רק קוד שנוצר מהלוחית, אף פעם לא הלוחית עצמה.',
- local:'נשמר רק בטלפון הזה.',rend:'מכין את האולם…',showT:'אולם תצוגה',redraw:'צייר מחדש',drawNow:'צייר איור',artFail:'לא הצלחתי לצייר את הרכב. נסה שוב מהכרטיס שלו.',key:'מפתח Claude API',keyB:'זיהוי הרכבים משתמש במפתח ה-API שלך מ-Anthropic. הוא נשאר בטלפון הזה ונשלח רק ל-Anthropic.',keySave:'שמור מפתח',keyOk:'המפתח נשמר',keyNeed:'הוסף את מפתח ה-API בפרופיל כדי להתחיל לסרוק.',keyGo:'הוסף מפתח API',camOff:'הגישה למצלמה כבויה. אשר מצלמה לאתר הזה בהגדרות הדפדפן ונסה שוב.',camTry:'הפעל מצלמה',badKey:'מפתח ה-API נדחה. בדוק אותו בפרופיל.',noCredit:'נגמר הקרדיט בחשבון Anthropic שלך.',loading:'טוען את המוסך…',ago:m=>m<1?'עכשיו':m<60?`לפני ${m} דק׳`:m<1440?`לפני ${Math.round(m/60)} שע׳`:`לפני ${Math.round(m/1440)} ימים`}};
+ local:'נשמר רק בטלפון הזה.',rend:'מכין את האולם…',noArt:'עדיין אין איור',showT:'אולם תצוגה',redraw:'צייר מחדש',drawNow:'צייר איור',artFail:'לא הצלחתי לצייר את הרכב. נסה שוב מהכרטיס שלו.',key:'מפתח Claude API',keyB:'זיהוי הרכבים משתמש במפתח ה-API שלך מ-Anthropic. הוא נשאר בטלפון הזה ונשלח רק ל-Anthropic.',keySave:'שמור מפתח',keyOk:'המפתח נשמר',keyNeed:'הוסף את מפתח ה-API בפרופיל כדי להתחיל לסרוק.',keyGo:'הוסף מפתח API',camOff:'הגישה למצלמה כבויה. אשר מצלמה לאתר הזה בהגדרות הדפדפן ונסה שוב.',camTry:'הפעל מצלמה',badKey:'מפתח ה-API נדחה. בדוק אותו בפרופיל.',noCredit:'נגמר הקרדיט בחשבון Anthropic שלך.',loading:'טוען את המוסך…',ago:m=>m<1?'עכשיו':m<60?`לפני ${m} דק׳`:m<1440?`לפני ${Math.round(m/60)} שע׳`:`לפני ${Math.round(m/1440)} ימים`}};
 
 // ---------- state ----------
 const ls={get(k,d){try{const v=localStorage.getItem('revv.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('revv.'+k,JSON.stringify(v))}catch{}}};
@@ -333,7 +336,7 @@ function vCam(){
 }
 async function camOn(){
  const v=$('vid');if(!v)return;
- if(!stream){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false});camErr=false}catch(e){camErr=true;return render()}}
+ if(!stream){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false});camErr=false}catch(e){camErr=true;if(S.tab==='cam')render();return}}
  if(S.tab!=='cam'){camOff();return}
  const v2=$('vid');if(v2&&v2.srcObject!==stream){v2.srcObject=stream;v2.play().catch(()=>{})}
 }
@@ -351,7 +354,7 @@ function dist(a,b){const R=6371e3,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*
 function catRow(c){const l=L(),n=catModels(c.id);return `<button class="cat" data-cat="${c.id}"><span class="ic">${CI[c.id]}</span><span><b>${esc(l.cat[c.id])}</b><div class="bar"><i style="width:${Math.min(100,n/c.goal*100)}%"></i></div></span><span class="n">${n}/${c.goal}</span></button>`}
 const STAGE=`<svg class="st" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="ck" width="56" height="56" patternUnits="userSpaceOnUse"><rect width="56" height="56" fill="#ececee"/><rect width="28" height="28" fill="#1a1a1a"/><rect x="28" y="28" width="28" height="28" fill="#1a1a1a"/></pattern><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset="1" stop-color="#f4f5f7" stop-opacity="0"/></linearGradient><clipPath id="fc"><rect y="196" width="400" height="104"/></clipPath></defs><rect width="400" height="300" fill="#f4f5f7"/><g fill="#1a1a1a" opacity=".9"><rect x="0" y="40" width="400" height="5"/><rect x="0" y="52" width="400" height="2"/></g><g fill="#1a1a1a"><rect x="14" y="60" width="18" height="136"/><rect x="48" y="60" width="12" height="136"/><rect x="74" y="60" width="7" height="136"/><rect x="94" y="60" width="3" height="136"/><rect x="368" y="60" width="18" height="136"/><rect x="340" y="60" width="12" height="136"/><rect x="319" y="60" width="7" height="136"/><rect x="303" y="60" width="3" height="136"/></g><path d="M0 0H400V34H0Z" fill="#1a1a1a"/><g stroke="#f4f5f7" stroke-width="1" opacity=".35"><path d="M0 12H400M0 24H400M50 0V34M100 0V34M150 0V34M200 0V34M250 0V34M300 0V34M350 0V34"/></g><rect y="194" width="400" height="3" fill="#1a1a1a"/><g clip-path="url(#fc)"><g transform="translate(200 196) scale(1 .34) rotate(45)"><rect x="-500" y="-500" width="1000" height="1000" fill="url(#ck)"/></g><rect y="196" width="400" height="40" fill="url(#fl)"/></g><ellipse cx="200" cy="278" rx="120" ry="24" fill="#ff4f2e"/><rect x="80" y="252" width="240" height="26" fill="#ff4f2e"/><ellipse cx="200" cy="252" rx="120" ry="22" fill="#d63a1d"/><ellipse cx="200" cy="246" rx="160" ry="30" fill="#1a1a1a"/><ellipse cx="200" cy="242" rx="160" ry="30" fill="#fff" stroke="#1a1a1a" stroke-width="2.5"/><ellipse cx="200" cy="242" rx="122" ry="21" fill="none" stroke="#1a1a1a" stroke-width="1.2" opacity=".5"/><ellipse cx="200" cy="242" rx="82" ry="14" fill="none" stroke="#1a1a1a" stroke-width="1" opacity=".3"/></svg>`;
 const artSrc=c=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(c.art);
-const showroom=c=>`<div class="show" data-show="${esc(c.id)}">${STAGE}${c.art?`<img class="car" src="${esc(artSrc(c))}" alt="${esc(c.make+' '+c.model)}">`:`<span class="rend"><i></i>${esc(L().rend)}</span>`}</div>`;
+const showroom=c=>`<div class="show" data-show="${esc(c.id)}">${STAGE}${c.art?`<img class="car" src="${esc(artSrc(c))}" alt="${esc(c.make+' '+c.model)}">`:`<span class="rend${ART.has(c.id)?'':' off'}"><i></i>${esc(ART.has(c.id)?L().rend:L().noArt)}</span>`}</div>`;
 function tile(c,i){const l=L();return `<button class="tile" data-car="${esc(c.id)}" style="animation-delay:${i*40}ms">${showroom(c)}<span class="meta"><span class="brand" dir="auto">${esc(c.make)}</span><b dir="auto">${esc(c.model)}</b><span class="sub">${esc(c.year)} · ${esc(l.cat[c.cat]||'')}</span><span class="rar c${c.r}">${esc(l.rar[c.r])}</span></span></button>`}
 function vGarage(){
  const l=L();
@@ -422,23 +425,35 @@ function knob(){const s=$('seg');if(!s)return;const b=s.querySelector('[aria-pre
 function render(){if(S.busy)return chrome();const old=$('scr'),st=old?.scrollTop||0,keep=!anim;$('main').innerHTML=V[S.tab]();if(keep&&$('scr'))$('scr').scrollTop=st;chrome();knob();if(S.tab==='cam')camOn();else camOff()}
 const ORDER=NAV.map(n=>n[0]);
 function go(tab){if(S.busy||(tab===S.tab&&!S.openCat))return;anim=ORDER.indexOf(tab)<ORDER.indexOf(S.tab)?'a-back':'a-in';S.tab=tab;S.openCat=null;render()}
+function goKey(){go('profile');const k=$('apikey'),sc=$('scr');if(!k)return;sc.scrollTop=k.closest('.set').offsetTop-24;k.focus({preventScroll:true})}
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;$('app').append(d);setTimeout(()=>d.remove(),2400)}
 function bumpCoins(){const e=$('coins');e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
 const ro=new ResizeObserver(()=>{pill();knob()});ro.observe(document.body);
 
 // ---------- sheet ----------
+let opener=null;
+const behind=on=>['header','main','nav'].forEach(q=>{document.querySelector(q).inert=on});
+function refocus(){
+ if($('sheet'))return;const a=document.activeElement;if(a&&a!==document.body&&a.isConnected&&!a.closest('.sheet'))return;
+ const car=opener?.dataset?.car,el=opener?.isConnected&&opener!==document.body?opener:car?document.querySelector(`[data-car="${CSS.escape(car)}"]`):null;
+ (el||(S.tab==='cam'&&$('shutter')&&!$('shutter').disabled?$('shutter'):document.querySelector('nav [aria-current=true]')))?.focus({preventScroll:true});
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet')){e.preventDefault();$('sbg').click()}});
 function sheet(html,onClose){
- closeSheet(true);const bg=document.createElement('div');bg.className='sheetbg';bg.id='sbg';const s=document.createElement('div');s.className='sheet';s.id='sheet';s.innerHTML='<div class="grab"></div>'+html;
- const close=()=>{closeSheet();onClose?.()};bg.onclick=close;s.querySelector('[data-close]')?.addEventListener('click',close);$('app').append(bg,s);return s}
-function closeSheet(instant){const s=$('sheet'),b=$('sbg');if(!s)return;s.id='';b.id='';if(instant){s.remove();b.remove();return}s.classList.add('out');b.style.transition='opacity .28s';b.style.opacity=0;setTimeout(()=>{s.remove();b.remove()},280)}
+ closeSheet(true);opener=document.activeElement;const bg=document.createElement('div');bg.className='sheetbg';bg.id='sbg';const s=document.createElement('div');s.className='sheet';s.id='sheet';s.innerHTML='<div class="grab"></div>'+html;
+ const close=()=>{closeSheet();onClose?.()};bg.onclick=close;s.querySelector('[data-close]')?.addEventListener('click',close);
+ s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');s.tabIndex=-1;const h=s.querySelector('.big');if(h){h.id='sheetT';s.setAttribute('aria-labelledby','sheetT')}
+ $('app').append(bg,s);behind(true);s.focus({preventScroll:true});return s}
+function closeSheet(instant){const s=$('sheet'),b=$('sbg');if(!s)return;s.id='';b.id='';s.inert=true;behind(false);setTimeout(refocus);if(instant){s.remove();b.remove();return}s.classList.add('out');b.style.transition='opacity .28s';b.style.opacity=0;setTimeout(()=>{s.remove();b.remove()},280)}
+const drawBtn=c=>{const l=L();return ART.has(c.id)?'':apiKey()?`<button class="btn ghost" id="redraw">${esc(c.art?l.redraw:l.drawNow)}</button>`:c.art?'':`<button class="btn ghost" id="drawkey">${esc(l.keyGo)}</button>`};
 function detail(id){
  const l=L(),c=S.catches.find(x=>x.id===id);if(!c)return;const u=photoUrl(c);
  const s=sheet(`${u?`<img class="photo" src="${esc(u)}" alt="">`:''}<div class="big" dir="auto">${esc(c.make+' '+c.model)}</div><div class="muted">${esc(c.year)} · ${esc(l.cat[c.cat]||'')}</div>
  <p style="margin:10px 0 0"><span class="rar c${c.r}">${esc(l.rar[c.r])}</span> <span class="muted">· +${c.coins||0} · ${esc(l.ago(Math.round((now()-c.ts)/6e4)))} · ${esc(l.conf)} ${Math.round((c.conf||0)*100)}%</span></p>
  <p class="ph2">${esc(l.showT)}</p>${showroom(c)}
- ${!ART.has(c.id)?`<button class="btn ghost" id="redraw">${esc(c.art?l.redraw:l.drawNow)}</button>`:''}
+ <div class="drawbox" data-draw="${esc(c.id)}">${drawBtn(c)}</div>
  <button class="btn ghost" data-close>${esc(l.done)}</button><button class="btn danger" id="sdel">${esc(l.del)}</button>`);
- s.querySelector('#redraw')?.addEventListener('click',e=>{e.currentTarget.remove();makeArt(c,true)});
+ s.querySelector('.drawbox').onclick=e=>{if(e.target.closest('#redraw')){makeArt(c,true);s.focus({preventScroll:true})}else if(e.target.closest('#drawkey')){closeSheet(true);goKey()}};
  let armed=false;s.querySelector('#sdel').onclick=async e=>{if(!armed){armed=true;e.currentTarget.textContent=l.delq;return}closeSheet();await removeCatch(c)};
 }
 
@@ -447,16 +462,20 @@ const idb=new Promise((ok,no)=>{const r=indexedDB.open('carcatcher',1);r.onupgra
 const tx=async(mode,fn)=>{const d=await idb;return new Promise((ok,no)=>{const t=d.transaction('catches',mode),st=t.objectStore('catches'),q=fn(st);t.oncomplete=()=>ok(q?.result);t.onerror=()=>no(t.error)})};
 function saveProf(){ls.set('prof',S.prof)}
 async function addCatch(c){await tx('readwrite',st=>st.put(c));S.catches.push(c)}
-async function removeCatch(c){try{await tx('readwrite',st=>st.delete(c.id));S.catches=S.catches.filter(x=>x.id!==c.id);render()}catch(e){toast(e?.message||'Delete failed')}}
+async function removeCatch(c){try{await tx('readwrite',st=>st.delete(c.id));S.catches=S.catches.filter(x=>x.id!==c.id);render();refocus()}catch(e){toast(e?.message||'Delete failed')}}
 const ART=new Set();let artQ=Promise.resolve();
 function artPrompt(c){return `Draw a ${c.year} ${c.make} ${c.model}${c.color?` in ${c.color}`:''} as an SVG illustration for a car-collecting game.
 Style: bold flat vector illustration like a modern graphic poster. Three-quarter front view: the front of the car points to the left and toward the viewer, camera slightly above, as if the car stands on a turntable in a showroom. Clean dark outlines (#111, 2.5-4px), flat fills in the car's real paint colour with one darker shade for shadow planes and one lighter shade for highlights, dark tinted glass with a simple light reflection streak, light headlights, black tyres with light-grey rims. Include the details that make this exact model recognisable: overall proportions, grille and headlight shapes, roof line, window shape, wheel arches, mirrors, door lines, bumpers. Accurate proportions matter more than tiny details.
 Canvas: viewBox="0 0 400 240". The car fills the width with about 12px margin on each side, and the bottom of the tyres sits at y=232. Transparent background: no ground, no shadow under the car, no podium, no scenery, no text or logos with letters.
 Use only <svg>, <g>, <path>, <rect>, <circle>, <ellipse>, <polygon>, <polyline>, <line>, <defs>, <linearGradient>, <radialGradient>, <stop>. No <image>, <script>, <style>, <text>, <foreignObject>, external references or event attributes.
 Reply with only the SVG code.`}
+function showArt(c){const q=CSS.escape(c.id);
+ document.querySelectorAll(`[data-show="${q}"]`).forEach(el=>{el.outerHTML=showroom(c)});
+ document.querySelectorAll(`[data-draw="${q}"]`).forEach(el=>{el.innerHTML=drawBtn(c)});
+}
 function makeArt(c,force){
  if(ART.has(c.id)||(c.art&&!force)||!apiKey())return;
- ART.add(c.id);
+ ART.add(c.id);showArt(c);
  artQ=artQ.then(async()=>{
   try{
    const t=await callClaude([{type:'text',text:artPrompt(c)}],{effort:'medium',max:16000});
@@ -464,8 +483,7 @@ function makeArt(c,force){
    let svg=m[0];if(!/xmlns=/.test(svg))svg=svg.replace(/<svg/i,'<svg xmlns="http://www.w3.org/2000/svg"');
    c.art=svg;await tx('readwrite',st=>st.put(c));
   }catch(e){if(force||!c.art)toast(L().artFail)}
-  ART.delete(c.id);
-  document.querySelectorAll(`[data-show="${CSS.escape(c.id)}"]`).forEach(el=>{el.outerHTML=showroom(c)});
+  ART.delete(c.id);showArt(c);
  });
 }
 async function boot(){
@@ -587,7 +605,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.tab)return go(b.dataset.tab);
  if(b.id==='shutter'){if(S.busy)return;const posP=where();Promise.resolve(grab()).then(bl=>{if(bl)scan(bl,posP)});return}
  if(b.id==='camtry'){camErr=false;render();return}
- if(b.id==='keygo')return go('profile');
+ if(b.id==='keygo')return goKey();
  if(b.id==='keysave'){const v=$('apikey').value.trim();if(v&&!v.startsWith('•')){ls.set('key',v);toast(L().keyOk);render()}return}
  if(b.dataset.cat){anim='a-in';S.openCat=b.dataset.cat;return render()}
  if(b.id==='back'){anim='a-back';S.openCat=null;return render()}
